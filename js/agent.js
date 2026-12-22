@@ -136,11 +136,12 @@ function bridge(q) {
 
 // Small talk: greetings, thanks, "who are you", "help" -> friendly reply (no search)
 function smallTalk(q) {
-  const n = norm(q).replace(/[^a-z0-9\s]/g, ' ').trim();
+  const n = norm(q).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
   const words = n.split(/\s+/).filter(Boolean);
   if (!n || words.length > 7) return null;
-  const is = (...re) => re.some((r) => r.test(n));
-  if (is(/^(hi|hello|hey|yo|alo|chao|xin chao|chao ban|chao bot|hi ban|hello ban|chao buoi sang|chao buoi chieu|chao buoi toi|good morning|good afternoon|good evening|ban khoe khong|how are you|bạn khỏe không)\b/)) return 'greet';
+  const forms = [n, n.replace(/(.)\1{2,}/g, '$1$1'), n.replace(/(.)\1+/g, '$1')]; // hiii -> hii -> hi, helloooo -> hello
+  const is = (...re) => re.some((r) => forms.some((f) => r.test(f)));
+  if (is(/^(hi|hii|helo|hello|hey|yo|alo|ola|hola|chao|xin chao|chao ban|chao bot|hi ban|hello ban|chao buoi sang|chao buoi chieu|chao buoi toi|good morning|good afternoon|good evening|ban khoe khong|how are you|bạn khỏe không)\b/)) return 'greet';
   if (is(/^(cam on|thanks|thank you|thank|ok cam on|okay thanks|tuyet|hay qua|good|great|nice|ok|oke|okay|uhm|um|da|vang|hieu roi|minh hieu roi|got it|i see)\b/) && words.length <= 4) return 'thanks';
   if (is(/^(bye|tam biet|chao nhe|hen gap lai|goodbye|see you|bye bye)\b/)) return 'bye';
   if (is(/(ban la ai|ban la gi|ban ten gi|who are you|what are you|ban lam duoc gi|ban giup duoc gi|ban co the lam gi|giup gi|what can you do|help me|huong dan|cach dung|cach su dung|how to use)/)) return 'who';
