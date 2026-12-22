@@ -1,0 +1,9 @@
+{
+  "name": "Luật Ngân sách nhà nước 2026",
+  "short_name": "Luật NSNN 2026",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#EEF4FF",
+  "theme_color": "#0B2545",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
