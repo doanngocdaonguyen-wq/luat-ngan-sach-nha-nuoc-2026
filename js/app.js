@@ -20,6 +20,7 @@ export const t = (key, vars) => {
   return s;
 };
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const sentence = (s) => { s = String(s).trim(); return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s; };
 export const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
 export function toast(msg, ms = 2600) {
@@ -118,10 +119,15 @@ function viewHome() {
   const nCl = law.chapters.reduce((n, c) => n + c.articles.reduce((m, a) => m + a.clauses.length, 0), 0);
   const nQ = (state.quiz?.sets || []).reduce((n, s) => n + s.questions.length, 0);
   const nP = (state.match?.sets || []).reduce((n, s) => n + s.pairs.length, 0);
-  const chapters = law.chapters.map((c) => `<li><a class="chapter-card" href="#/doc/${c.articles[0].num}">
-      <span class="roman">${c.num}</span>
-      <span><span class="ct">${esc(c.title)}</span><span class="cr">${t('doc.article')} ${c.articles[0].num}–${c.articles[c.articles.length - 1].num}</span></span>
-    </a></li>`).join('');
+  const byNum = Object.fromEntries(law.chapters.map((c) => [c.num, c]));
+  const card = (n) => { const c = byNum[n]; if (!c) return ''; const a = c.articles[0].num, b = c.articles[c.articles.length - 1].num;
+    return `<a class="chapter-card" href="#/doc/${a}"><span class="roman">${t('doc.chapter')} ${n}</span><span class="ct">${esc(sentence(c.title))}</span><span class="cr">${t('doc.article')} ${a}${a !== b ? '–' + b : ''}</span></a>`; };
+  const groups = [
+    { key: 'home.group.base', nums: ['I', 'II', 'III'], cls: 'w3' },
+    { key: 'home.group.cycle', nums: ['IV', 'V', 'VI', 'VII', 'VIII', 'IX'], cls: 'flow' },
+    { key: 'home.group.other', nums: ['X', 'XI'], cls: 'w2' },
+  ];
+  const chapters = groups.map((g) => `<div class="cgroup"><h3>${t(g.key)}</h3><div class="csteps ${g.cls}">${g.nums.map(card).join('')}</div></div>`).join('');
   const ico = {
     quiz: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
     match: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/><path d="M11 7.5h4a2 2 0 0 1 2 2V13"/></svg>',
@@ -146,7 +152,8 @@ function viewHome() {
     </div>
   </div>
   <h2>${t('home.chapters.title')}</h2>
-  <ul class="chapters">${chapters}</ul>
+  <p class="muted" style="margin:-6px 0 18px">${t('home.chapters.note')}</p>
+  ${chapters}
   <div class="home-actions">
     <a class="action-card" href="#/quiz"><span class="ic">${ico.quiz}</span><h3>${t('home.quiz.title')}</h3><p>${t('home.quiz.desc')}</p><span class="go">${t('home.go')} →</span></a>
     <a class="action-card" href="#/match"><span class="ic coral">${ico.match}</span><h3>${t('home.match.title')}</h3><p>${t('home.match.desc')}</p><span class="go">${t('home.go')} →</span></a>
@@ -161,7 +168,7 @@ function viewDoc(num, hlTerms) {
   if (!entry) return `<p>${t('doc.notfound')}</p>`;
   const { chapter: c, article: a } = entry;
   const toc = law.chapters.map((ch) => `<div class="toc-chapter${ch === c ? ' open' : ''}">
-      <button type="button" data-ch="${ch.num}"><span class="roman">${ch.num}</span><span>${esc(ch.title)}</span></button>
+      <button type="button" data-ch="${ch.num}"><span class="roman">${ch.num}</span><span>${esc(sentence(ch.title))}</span></button>
       <ul>${ch.articles.map((x) => `<li><a href="#/doc/${x.num}" class="${x.num === num ? 'on' : ''}"><b>${x.num}.</b>${esc(x.title)}</a></li>`).join('')}</ul>
     </div>`).join('');
   const prev = num > 1 ? getArticle(num - 1) : null;
