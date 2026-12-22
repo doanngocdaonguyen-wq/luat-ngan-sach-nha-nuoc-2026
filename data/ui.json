@@ -140,7 +140,6 @@
   "dash.empty.title": "Chưa có kết quả nào",
   "dash.empty.desc": "Làm một bộ trắc nghiệm, kết quả sẽ được lưu lại và tổng hợp ở đây: điểm theo thời gian, theo chương và những điều cần ôn lại.",
   "dash.mostat": "Hay sai nhất ở",
-  "home.chapters.note": "Tên nhóm là gợi ý điều hướng của trang, không phải tên trong Luật. Tên chương là nguyên văn.",
   "home.group.base": "Nền tảng: phạm vi, hệ thống ngân sách và thẩm quyền",
   "home.group.cycle": "Chu trình ngân sách: từ kế hoạch đến công khai",
   "home.group.other": "Quy định khác và điều khoản thi hành"
@@ -286,7 +285,6 @@
   "dash.empty.title": "No results yet",
   "dash.empty.desc": "Take a quiz and your results will be saved and summarised here: scores over time, by chapter, and the articles to review.",
   "dash.mostat": "Most often wrong at",
-  "home.chapters.note": "Group names are navigation aids added by this site, not names used in the Law. Chapter titles are the Law's own.",
   "home.group.base": "Foundations: scope, the budget system and powers",
   "home.group.cycle": "The budget cycle: from planning to disclosure",
   "home.group.other": "Other provisions and implementation"

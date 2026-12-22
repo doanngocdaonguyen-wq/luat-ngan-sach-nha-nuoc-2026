@@ -152,7 +152,6 @@ function viewHome() {
     </div>
   </div>
   <h2>${t('home.chapters.title')}</h2>
-  <p class="muted" style="margin:-6px 0 18px">${t('home.chapters.note')}</p>
   ${chapters}
   <div class="home-actions">
     <a class="action-card" href="#/quiz"><span class="ic">${ico.quiz}</span><h3>${t('home.quiz.title')}</h3><p>${t('home.quiz.desc')}</p><span class="go">${t('home.go')} →</span></a>
