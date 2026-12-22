@@ -1,7 +1,7 @@
 // Pop-up assistant: diacritics-insensitive BM25 retrieval over every clause of the Law.
 // Default mode answers only with verbatim quotes. Optional: user's own Anthropic API key
 // (stored in localStorage) for a written answer grounded in those same quotes.
-import { state, t, esc, norm, lawFor, getArticle, clauseLabel, toast } from './app.js';
+import { state, t, esc, norm, sentence, lawFor, getArticle, clauseLabel, toast } from './app.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const STOP = new Set(['la', 'cua', 'va', 'cac', 'theo', 'quy', 'dinh', 've', 'trong', 'co', 'duoc', 'nhung', 'gi', 'nao', 'the', 'bao', 'gom', 'khong', 'cho', 'tai', 'voi', 'de', 'tu', 'den', 'nay', 'do', 'khi', 'hay', 'hoac', 'thi', 'ma', 'toi', 'ban', 'xin', 'hoi', 'cho', 'biet',
@@ -19,7 +19,7 @@ const EN2VI = {
   'national target programme': 'chuong trinh muc tieu quoc gia', 'national target program': 'chuong trinh muc tieu quoc gia', 'project of national importance': 'du an quan trong quoc gia', 'five-year financial plan': 'ke hoach tai chinh 05 nam', '5-year financial plan': 'ke hoach tai chinh 05 nam',
   'managing agency': 'co quan chu quan', 'finance authority': 'co quan tai chinh', 'revenue collecting agency': 'co quan thu ngan sach', 'budget management decentralization': 'phan cap quan ly ngan sach', 'budget management decentralisation': 'phan cap quan ly ngan sach',
   'outstanding capital construction debt': 'no dong xay dung co ban', 'public investment capital': 'von dau tu cong', 'pre-feasibility study report': 'bao cao nghien cuu tien kha thi', 'feasibility study report': 'bao cao nghien cuu kha thi', 'investment policy proposal report': 'bao cao de xuat chu truong dau tu',
-  'national reserve expenditure': 'chi du tru quoc gia', 'aid expenditure': 'chi vien tro', 'budget surplus': 'ket du ngan sach', 'budget year': 'nam ngan sach', 'settlement adjustment period': 'thoi gian chinh ly quyet toan', 'surplus': 'boi thu', 'budget': 'ngan sach', 'state budget': 'ngan sach nha nuoc', 'central': 'trung uong', 'local': 'dia phuong',
+  'national reserve expenditure': 'chi du tru quoc gia', 'aid expenditure': 'chi vien tro', 'budget surplus': 'ket du ngan sach', 'budget year': 'nam ngan sach', 'settlement adjustment period': 'thoi gian chinh ly quyet toan', 'surplus': 'ket du ngan sach', 'budget': 'ngan sach', 'state budget': 'ngan sach nha nuoc', 'central': 'trung uong', 'local': 'dia phuong',
   'estimate': 'du toan', 'estimates': 'du toan', 'settlement': 'quyet toan', 'finalization': 'quyet toan', 'finalisation': 'quyet toan', 'audit': 'kiem toan', 'accounting': 'ke toan',
   'recurrent': 'thuong xuyen', 'expenditure': 'chi', 'expenditures': 'chi', 'revenue': 'thu', 'revenues': 'thu', 'investment': 'dau tu', 'public investment': 'dau tu cong',
   'reserve': 'du phong', 'contingency': 'du phong', 'financial reserve fund': 'quy du tru tai chinh', 'national reserve': 'du tru quoc gia',
@@ -37,7 +37,7 @@ const EN2VI = {
   'inspection': 'kiem tra', 'monitoring': 'theo doi', 'evaluation': 'danh gia', 'appraisal': 'tham dinh', 'approve': 'phe duyet', 'approval': 'phe duyet', 'ratify': 'phe chuan', 'decide': 'quyet dinh',
   'principle': 'nguyen tac', 'principles': 'nguyen tac', 'prohibited': 'cam', 'prohibition': 'cam', 'responsibility': 'trach nhiem', 'duties': 'nhiem vu', 'powers': 'quyen han', 'rights': 'quyen', 'obligations': 'nghia vu',
   'salary': 'tien luong', 'wage': 'tien luong', 'land': 'dat', 'lottery': 'xo so', 'customs': 'xuat khau nhap khau', 'export': 'xuat khau', 'import': 'nhap khau', 'vat': 'gia tri gia tang', 'value added': 'gia tri gia tang', 'corporate income': 'thu nhap doanh nghiep', 'personal income': 'thu nhap ca nhan',
-  'hanoi': 'ha noi', 'ho chi minh': 'ho chi minh', 'commune': 'cap xa', 'province': 'cap tinh', 'provincial': 'cap tinh', 'database': 'co so du lieu', 'bank': 'ngan hang', 'policy bank': 'ngan hang chinh sach',
+  'annual': 'hang nam', 'annually': 'hang nam', 'yearly': 'hang nam', 'every year': 'hang nam', 'each year': 'hang nam', 'hanoi': 'ha noi', 'ho chi minh': 'ho chi minh', 'commune': 'cap xa', 'province': 'cap tinh', 'provincial': 'cap tinh', 'database': 'co so du lieu', 'bank': 'ngan hang', 'policy bank': 'ngan hang chinh sach',
 };
 
 // Plain Vietnamese -> the Law's own terms (normalised, no diacritics). Longest phrase wins. Only terms that exist in the Law are produced.
@@ -64,12 +64,68 @@ const VI2LAW = {
   'nhom a': 'nhom a', 'nhom b': 'nhom b', 'nhom c': 'nhom c', 'du an lon': 'du an quan trong quoc gia', 'du an quoc gia': 'du an quan trong quoc gia', 'dien hat nhan': 'nha may dien hat nhan',
   'ke hoach 5 nam': 'ke hoach tai chinh 05 nam', 'ke hoach nam nam': 'ke hoach tai chinh 05 nam', '5 nam': '05 nam', 'nam nam': '05 nam', 'hang nam': 'hang nam', 'moi nam': 'hang nam',
   'bo sung': 'bo sung', 'ho tro': 'bo sung', 'cap tren cho cap duoi': 'bo sung can doi bo sung co muc tieu', 'tien cap tren': 'bo sung tu ngan sach cap tren',
+  'tien': 'ngan sach', 'kinh phi': 'kinh phi', 'tieu tien': 'chi', 'chi tieu': 'chi', 'tra no': 'tra no', 'no cong': 'no cong', 'vay no': 'vay', 'vay tien': 'vay', 'di vay': 'vay', 'du ra': 'ket du', 'con lai': 'con lai', 'chuyen sang nam sau': 'chuyen nguon', 'de danh sang nam sau': 'chuyen nguon', 'mang sang nam sau': 'chuyen nguon', 'het nam': 'ket thuc nam ngan sach', 'cuoi nam': 'ket thuc nam ngan sach', 'dau nam': 'bat dau', 'tam ung': 'tam ung', 'ung truoc': 'ung truoc', 'tam cap': 'tam cap', 'cap tam': 'tam cap', 'duyet': 'phe duyet', 'thong qua': 'quyet dinh', 'ky duyet': 'phe duyet', 'chap nhan': 'phe chuan', 'xet duyet': 'tham dinh', 'kiem tra': 'kiem tra', 'thanh tra': 'thanh tra', 'giam sat': 'giam sat', 'bao cao': 'bao cao', 'trinh': 'trinh', 'gui': 'gui', 'cong bo': 'cong khai', 'dang': 'cong khai', 'dang len': 'cong khai', 'website': 'cong thong tin dien tu', 'trang web': 'cong thong tin dien tu', 'mang': 'cong thong tin dien tu', 'sai pham': 'vi pham', 'lam sai': 'vi pham', 'trai luat': 'vi pham', 'bi phat': 'xu ly', 'boi thuong': 'boi thuong', 'den bu': 'boi thuong', 'lam that thoat': 'that thoat lang phi', 'lang phi': 'lang phi', 'that thoat': 'that thoat', 'tham nhung': 'tham nhung', 'tham o': 'tham nhung', 'quan': 'cap xa', 'thi xa': 'cap xa', 'thi tran': 'cap xa', 'thanh pho truc thuoc trung uong': 'cap tinh', 'trung uong': 'trung uong', 'cap tren': 'ngan sach cap tren', 'cap duoi': 'ngan sach cap duoi', 'phong tai chinh': 'co quan tai chinh', 'truong': 'giao duc dao tao', 'giao duc': 'giao duc dao tao', 'khoa hoc': 'khoa hoc cong nghe', 'cong nghe': 'khoa hoc cong nghe', 'quoc phong': 'quoc phong', 'an ninh': 'an ninh', 'moi truong': 'bao ve moi truong', 'dat dai': 'dat', 'tien su dung dat': 'tien su dung dat', 'ban dat': 'tien su dung dat', 'thue dat': 'tien thue dat', 'cho thue dat': 'tien thue dat', 'tien phat': 'tien thu tu xu phat vi pham hanh chinh', 'phat vi pham': 'xu phat vi pham hanh chinh', 'thue xuat nhap khau': 'thue xuat khau thue nhap khau', 'thue nhap khau': 'thue nhap khau', 'thue xuat khau': 'thue xuat khau', 'thue gtgt': 'thue gia tri gia tang', 'vat': 'thue gia tri gia tang', 'thue thu nhap doanh nghiep': 'thue thu nhap doanh nghiep', 'thue tndn': 'thue thu nhap doanh nghiep', 'thue tncn': 'thue thu nhap ca nhan', 'thue thu nhap ca nhan': 'thue thu nhap ca nhan', 'thue tai nguyen': 'thue tai nguyen', 'thue ttdb': 'thue tieu thu dac biet', 'thue tieu thu dac biet': 'thue tieu thu dac biet', 'thue bao ve moi truong': 'thue bao ve moi truong', 'ngan hang': 'ngan hang', 'ngan hang nha nuoc': 'ngan hang nha nuoc viet nam', 'doanh nghiep nha nuoc': 'doanh nghiep nha nuoc', 'co tuc': 'co tuc', 'loi nhuan': 'loi nhuan', 'loi nhuan sau thue': 'loi nhuan sau thue', 'dau tu cong': 'dau tu cong', 'von dau tu': 'von dau tu cong', 'nguon von': 'nguon von', 'giai ngan': 'giai ngan', 'thanh toan': 'thanh toan', 'chi tra': 'chi tra', 'tam dung': 'dung', 'dung': 'su dung', 'huy': 'huy', 'huy bo': 'huy', 'dieu chinh': 'dieu chinh', 'sua': 'dieu chinh', 'thay doi': 'dieu chinh', 'bo sung du toan': 'bo sung du toan', 'tang du toan': 'dieu chinh du toan', 'cat giam': 'giam', 'ppp': 'doi tac cong tu', 'hop tac cong tu': 'doi tac cong tu', 'bot': 'doi tac cong tu', 'tu nhan': 'doanh nghiep', 'nha dau tu': 'nha dau tu', 'dau thau': 'dau thau', 'quyet dinh dau tu': 'quyet dinh dau tu', 'chu truong': 'chu truong dau tu', 'tien kha thi': 'tien kha thi', 'kha thi': 'kha thi', 'chu dau tu': 'chu dau tu', 'danh gia': 'danh gia', 'nghiem thu': 'nghiem thu', 'quyet toan du an': 'quyet toan von dau tu', 'quyet toan von': 'quyet toan von dau tu', 'quyet toan cong trinh': 'quyet toan von dau tu', 'lai suat': 'lai', 'tra lai': 'chi tra no lai', 'tien lai': 'lai', 'goc': 'no goc', 'tra goc': 'tra no goc', 'phat hanh trai phieu': 'phat hanh trai phieu', 'trai phieu': 'trai phieu', 'trai phieu chinh phu': 'trai phieu chinh phu', 'han muc': 'muc', 'gioi han': 'khong vuot qua', 'toi da': 'toi da', 'it nhat': 'toi thieu', 'nhieu nhat': 'toi da', 'khong qua': 'khong qua', 'khong vuot': 'khong vuot qua', 'tran': 'khong vuot qua', 'cong dong': 'cong dong', 'mat tran to quoc': 'mat tran to quoc viet nam', 'ky hop': 'ky hop', 'uy ban thuong vu': 'uy ban thuong vu quoc hoi', 'thuong vu': 'uy ban thuong vu quoc hoi', 'hdnd': 'hoi dong nhan dan', 'ubnd': 'uy ban nhan dan', 'ttcp': 'thu tuong chinh phu', 'btc': 'bo tai chinh', 'kbnn': 'kho bac nha nuoc', 'ktnn': 'kiem toan nha nuoc', 'nsnn': 'ngan sach nha nuoc', 'nstw': 'ngan sach trung uong', 'nsdp': 'ngan sach dia phuong', 'nhnn': 'ngan hang nha nuoc viet nam', 'nghi quyet': 'nghi quyet', 'quyet dinh': 'quyet dinh', 'van ban': 'van ban', 'huong dan': 'huong dan', 'hieu luc': 'hieu luc thi hanh', 'co hieu luc': 'hieu luc thi hanh', 'ap dung tu': 'hieu luc thi hanh', 'khi nao ap dung': 'hieu luc thi hanh', 'luat cu': 'luat ngan sach nha nuoc so 83 2015 qh13', 'luat 2015': 'luat ngan sach nha nuoc so 83 2015 qh13', 'luat 2025': 'luat ngan sach nha nuoc so 89 2025 qh15',
 };
-const QWORDS = ['la gi', 'nhu the nao', 'the nao', 'ra sao', 'thi sao', 'bao gom nhung gi', 'gom nhung gi', 'nhung gi', 'cai gi', 'o dau', 'co phai', 'phai khong', 'duoc khong', 'co duoc', 'hay khong', 'giai thich', 'cho minh hoi', 'cho em hoi', 'cho toi hoi', 'minh muon biet', 'toi muon biet', 'em muon biet', 'minh muon hoi', 'cho hoi', 'hoi chut', 'hoi ti', 'ban oi', 'oi', 'nhe', 'nha', 'a', 'ah', 'vay', 'the', 'thi', 'con', 'minh', 'em', 'toi', 'tui', 'ban', 'giup', 'voi', 'please', 'what about', 'how about', 'can you', 'could you', 'tell me', 'explain', 'i want to know', 'i wonder'];
-const FOLLOWUP = /^(con|the con|vay con|con ve|con voi|what about|how about|and for|and)\s/;
+const QWORDS = ['la gi', 'nhu the nao', 'the nao', 'ra sao', 'thi sao', 'bao gom nhung gi', 'gom nhung gi', 'nhung gi', 'cai gi', 'o dau', 'co phai', 'phai khong', 'duoc khong', 'co duoc', 'hay khong', 'giai thich', 'cho minh hoi', 'cho em hoi', 'cho toi hoi', 'minh muon biet', 'toi muon biet', 'em muon biet', 'minh muon hoi', 'cho hoi', 'hoi chut', 'hoi ti', 'ban oi', 'please', 'what about', 'how about', 'can you', 'could you', 'tell me', 'explain', 'i want to know', 'i wonder'];
+// particles stripped only at the start or end of the question (inside, "nha" is "nhà", "a" is a point label, ...)
+const QSTART = ['oi', 'a', 'ah', 'minh', 'em', 'toi', 'tui', 'ban', 'giup', 'ha', 'uhm', 'um'];
+const QEND = ['oi', 'nhe', 'nha', 'a', 'ah', 'vay', 'the', 'thi', 'con', 'minh', 'em', 'toi', 'tui', 'ban', 'giup', 'voi', 'ha', 'hen', 'di', 'nao', 'khong', 'ko', 'k', 'ak', 'nhi', 'ta'];
+const FOLLOWUP = /^(con|the con|vay con|con ve|con voi|what about|how about|and for|and|vay|the)\s|\b(cai do|dieu do|viec do|cai nay|cai ay|khoan do|dieu nay|that one|this one|it|that|this)\b/;
 const GENERIC = new Set(['ngan', 'sach', 'nha', 'nuoc', 'chi', 'thu', 'cap', 'tinh', 'xa', 'trung', 'uong', 'dia', 'phuong', 'cac', 'nam', 'du', 'toan', 'quy', 'dinh', 'luat', 'so']);
 
 let docs = null, df = null, avgLen = 0, defs = null, titles = [];
+let vocab = null, display = null; // unigram -> df, unigram -> word with diacritics (for typo correction)
+// question types: markers in the question -> markers a clause should contain to be boosted
+const INTENTS = {
+  who:    { q: /\b(ai|who|whom|co quan nao|cap nao|don vi nao|nguoi nao|which body|which agency|which level)\b/, d: ['tham quyen', 'quyet dinh', 'phe chuan', 'phe duyet', 'quoc hoi', 'chinh phu', 'thu tuong', 'hoi dong nhan dan', 'uy ban nhan dan', 'bo tai chinh', 'co quan'] },
+  when:   { q: /\b(khi nao|luc nao|bao gio|ngay nao|thang nao|han chot|deadline|when|by when|bao lau|cham nhat|thoi han|thoi diem|how long)\b/, d: ['cham nhat', 'truoc ngay', 'thoi han', 'ngay', 'thang', 'hang quy', 'hang nam', 'ket thuc', 'bat dau', 'trong thoi gian'] },
+  amount: { q: /\b(bao nhieu|muc nao|ty le|phan tram|toi da|it nhat|nhieu nhat|khong qua|gioi han|han muc|how much|how many|percent|percentage|maximum|minimum|limit|cap)\b/, d: ['%', 'ty le', 'khong qua', 'toi da', 'toi thieu', 'khong vuot qua', 'khong thap hon', 'muc'] },
+  allow:  { q: /\b(duoc khong|co duoc|duoc phep|co the|duoc hay khong|co bi cam|allowed|permitted|can|may|prohibited|forbidden)\b/, d: ['khong duoc', 'duoc phep', 'nghiem cam', 'cam', 'duoc su dung', 'chi duoc'] },
+  case:   { q: /\b(neu|truong hop|thi sao|khi ma|lo|what if|in case|if)\b/, d: ['truong hop'] },
+  list:   { q: /\b(gom nhung gi|bao gom|nhung gi|liet ke|co nhung|gom|what are|which|list|include|includes|including|types|kinds)\b/, d: [] },
+  compare:{ q: /\b(khac|khac nhau|khac gi|phan biet|so sanh|so voi|vs|versus|difference|differences|differ|compare|compared|between)\b/, d: [] },
+};
+function detectIntents(nq) { const out = []; for (const k in INTENTS) if (INTENTS[k].q.test(nq)) out.push(k); return out; }
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let rowMin = i;
+    for (let j = 1; j <= b.length; j++) { const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); cur.push(v); if (v < rowMin) rowMin = v; }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+let envocab = null;
+function enVocab() {
+  if (envocab) return envocab;
+  envocab = new Set(['about', 'what', 'which', 'where', 'there', 'their', 'would', 'could', 'should', 'between', 'under', 'after', 'before', 'during', 'other', 'these', 'those', 'because', 'through', 'without', 'within', 'against', 'every', 'each', 'into', 'from', 'than', 'then', 'when', 'must', 'have', 'does', 'need', 'needs', 'used', 'using', 'make', 'makes', 'made', 'give', 'given', 'take', 'taken', 'allowed', 'happens', 'happen', 'explain', 'please', 'tell', 'know', 'want']);
+  for (const k of Object.keys(EN2VI)) for (const w of k.split(/[\s-]+/)) if (w.length >= 3) envocab.add(w);
+  for (const k in INTENTS) for (const w of String(INTENTS[k].q).replace(/[^a-z\s|]/g, ' ').split(/[\s|]+/)) if (w.length >= 3) envocab.add(w);
+  return envocab;
+}
+function isVietnamese(q) {
+  if (/[àáảãạăằắẳẵặâầấẩẫậđèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]/i.test(q)) return true;
+  const ws = norm(q).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((x) => x.length > 1);
+  if (!ws.length) return true;
+  const en = enVocab(); let vi = 0, enc = 0;
+  for (const w of ws) { if (vocab && vocab.has(w)) vi++; if (en.has(w)) enc++; }
+  return vi >= enc;
+}
+function correctWord(w, viMode = true) {
+  if (!vocab || w.length < 4 || /\d/.test(w) || STOP.has(w)) return null;
+  if (viMode) {
+    if (vocab.has(w)) return null;
+    const max = w.length >= 8 ? 2 : 1; let best = null, bd = max + 1, bn = 0;
+    for (const [v, n] of vocab) { const d = lev(w, v, max); if (d < bd || (d === bd && n > bn)) { bd = d; best = v; bn = n; } }
+    return bd <= max ? best : null;
+  }
+  const en = enVocab(); if (en.has(w) || w.length < 5) return null;
+  const max = w.length >= 9 ? 2 : 1; let best = null, bd = max + 1;
+  for (const v of en) { const d = lev(w, v, max); if (d < bd) { bd = d; best = v; } }
+  return bd <= max ? best : null;
+}
 let lastCore = [];   // content tokens of the previous question, for follow-ups
 
 function tokens(s) {
@@ -81,11 +137,16 @@ function tokens(s) {
 function build() {
   const law = state.law.vi; // retrieval always on the authentic Vietnamese text
   docs = []; df = new Map(); defs = []; titles = [];
-  const add = (num, clause, point, text, title) => {
+  vocab = new Map(); display = new Map();
+  const add = (num, clause, point, text, title, npoints = 0) => {
     const tk = tokens(text + ' ' + (title || ''));
     const tf = new Map(); for (const x of tk) tf.set(x, (tf.get(x) || 0) + 1);
     for (const x of tf.keys()) df.set(x, (df.get(x) || 0) + 1);
-    docs.push({ num, clause, point, text, tf, len: tk.length });
+    const nt = ' ' + norm(text).replace(/[^a-z0-9%\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
+    const flags = {}; for (const k in INTENTS) flags[k] = INTENTS[k].d.some((m) => nt.includes(' ' + m + ' ') || (m === '%' && nt.includes('%')));
+    flags.list = npoints >= 2;
+    for (const w of text.split(/\s+/)) { const k = norm(w).replace(/[^a-z0-9]/g, ''); if (k.length >= 2 && !/\d/.test(k)) { vocab.set(k, (vocab.get(k) || 0) + 1); if (!display.has(k)) display.set(k, w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').toLowerCase()); } }
+    docs.push({ num, clause, point, text, tf, len: tk.length, flags });
   };
   for (const c of law.chapters) for (const a of c.articles) {
     titles.push({ num: a.num, toks: norm(a.title).replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((x) => x && !STOP.has(x)) });
@@ -93,7 +154,7 @@ function build() {
     if (intro) add(a.num, null, null, intro, a.title);
     for (const k of a.clauses) {
       const full = [k.text, ...k.extra, ...k.points.map((p) => `${p.id}) ${[p.text, ...p.extra].join(' ')}`)].join(' ');
-      add(a.num, k.num, null, full, a.title);
+      add(a.num, k.num, null, full, a.title, k.points.length);
       for (const p of k.points) if (p.text.length > 60) add(a.num, k.num, p.id, [p.text, ...p.extra].join(' '), a.title);
     }
     if (a.num === 4) for (const k of a.clauses) {
@@ -103,7 +164,7 @@ function build() {
   }
   avgLen = docs.reduce((s, d) => s + d.len, 0) / docs.length;
 }
-function bm25(q, k1 = 1.4, b = 0.75) {
+function bm25(q, intents = [], k1 = 1.4, b = 0.75) {
   if (!docs) build();
   const qt = [...new Set(tokens(q))];
   const N = docs.length;
@@ -117,20 +178,28 @@ function bm25(q, k1 = 1.4, b = 0.75) {
       const w = x.includes('_') ? 2.2 : 1;
       s += w * idf * (f * (k1 + 1)) / (f + k1 * (1 - b + b * d.len / avgLen));
     }
-    if (s > 0) res.push([s, d]);
+    if (s > 0) { let boost = 1; for (const it of intents) if (d.flags[it]) boost += 0.25; res.push([s * Math.min(boost, 1.5), d]); }
   }
   res.sort((a, b) => b[0] - a[0]);
   return res;
 }
 function bridge(q) {
   // 1) English terms -> Vietnamese search keys; 2) plain Vietnamese -> the Law's terms; 3) strip question words (longest phrase first)
+  const viMode = isVietnamese(q);
+  const fixes = [];
   let n = ' ' + norm(q).replace(/[^a-z0-9%\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  if (!viMode) n = ' ' + n.trim().split(' ').map((w) => { const c = correctWord(w, false); if (c) { fixes.push([w, c]); return c; } return w; }).join(' ') + ' ';
   const mapped = [];
   for (const k of Object.keys(EN2VI).sort((a, b) => b.length - a.length)) { const nk = ' ' + norm(k) + ' '; if (n.includes(nk)) { n = n.split(nk).join(' ' + EN2VI[k].replace(/ /g, '_') + ' '); mapped.push(EN2VI[k]); } }
   for (const k of Object.keys(VI2LAW).sort((a, b) => b.length - a.length)) { const nk = ' ' + k + ' '; if (n.includes(nk)) { n = n.split(nk).join(' ' + VI2LAW[k].replace(/ /g, '_') + ' '); if (VI2LAW[k] !== k) mapped.push(VI2LAW[k]); } }
   for (const w of QWORDS.sort((a, b) => b.length - a.length)) { const nw = ' ' + w + ' '; while (n.includes(nw)) n = n.split(nw).join(' '); }
+  n = n.replace(/\s+/g, ' ').trim();
+  let again = true;
+  while (again) { again = false; for (const w of QSTART) if (n.startsWith(w + ' ')) { n = n.slice(w.length + 1); again = true; } for (const w of QEND) if (n.endsWith(' ' + w)) { n = n.slice(0, -w.length - 1); again = true; } }
   n = n.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  if (viMode) n = n.split(' ').map((w) => { const c = correctWord(w, true); if (c) { fixes.push([w, display.get(c) || c]); return c; } return w; }).join(' ');
   bridge.lastMapped = [...new Set(mapped)];
+  bridge.lastFixes = fixes;
   return n;
 }
 
@@ -148,10 +217,11 @@ function smallTalk(q) {
   return null;
 }
 
+export function _debug(q) { return { bridged: bridge(q), fixes: bridge.lastFixes, lastCore }; }
 export function answerLocal(q) {
   if (!docs) build();
   const nq = norm(q.trim());
-  const out = { article: null, def: null, hits: [], mapped: [], followup: false, ref: null };
+  const out = { article: null, def: null, hits: [], mapped: [], followup: false, ref: null, intents: detectIntents(nq.replace(/[^a-z0-9%\s]/g, ' ')), fixes: [], compare: null, ambiguous: null, suggest: [] };
   // explicit reference: "điểm a khoản 2 Điều 36", "khoản 3 Điều 11", "Article 36 clause 2"
   const mRef = nq.match(/(?:diem\s+([a-z]|đ)\s+)?khoan\s+(\d+)\s+dieu\s+(\d+)/) || nq.match(/article\s+(\d+)[\s,]+clause\s+(\d+)(?:[\s,]+point\s+([a-z]))?/);
   if (mRef) {
@@ -162,7 +232,8 @@ export function answerLocal(q) {
   const mArt = nq.match(/(?:^|\s)(?:dieu|article|art\.?)\s*(\d+)(?:\s|$|\?|\.)/);
   if (mArt && !out.ref) { const e = getArticle(Number(mArt[1])); if (e) out.article = e; }
   let nb = bridge(q);
-  out.mapped = bridge.lastMapped;
+  out.mapped = bridge.lastMapped; out.fixes = bridge.lastFixes;
+  for (const it of detectIntents(' ' + out.fixes.map((f) => f[1]).join(' ') + ' ')) if (!out.intents.includes(it)) out.intents.push(it);
   // follow-up ("còn cấp xã thì sao?"): carry the previous question's content words
   const coreNow = nb.split(/\s+/).filter((x) => x && !STOP.has(x));
   if (lastCore.length && (FOLLOWUP.test(nq) || coreNow.length <= 1) && !mArt && !out.ref) { nb = (lastCore.join(' ') + ' ' + nb).trim(); out.followup = true; }
@@ -179,6 +250,13 @@ export function answerLocal(q) {
     if ((contained || covers) && (!best || d.toks.length > best.toks.length || (contained && !best.contained))) best = { ...d, contained };
   }
   if (best) out.def = best;
+  // comparison of two defined terms ("bội chi khác kết dư thế nào?")
+  if (out.intents.includes('compare')) {
+    const sides = nb.split(/\b(?:khac nhau|khac gi|khac|phan biet|so sanh|so voi|vs|versus|difference between|difference|differences|differ from|differ|compared to|compare|and|va|voi|between)\b/).map((x) => x.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w))).filter((x) => x.length);
+    const pick = (side) => { let b = null; for (const d of defs) { if (!side.every((w) => d.toks.includes(w))) continue; if (!side.some((w) => !GENERIC.has(w))) continue; if (!b || d.clause < b.clause) b = d; } return b; };
+    const two = []; for (const sd of sides) { const d = pick(sd); if (d && !two.includes(d)) two.push(d); }
+    if (two.length >= 2) { out.compare = two.slice(0, 2); out.def = null; }
+  }
   if (mArt && nq.replace(/[^a-z0-9\s]/g, '').trim().split(/\s+/).length <= 2) return out; // bare "Điều 36": show the article only
   // article whose title the question covers best (e.g. "nhiệm vụ, quyền hạn của Quốc hội")
   if (!out.article) {
@@ -192,18 +270,36 @@ export function answerLocal(q) {
     }
     if (bt) out.article = getArticle(bt.num);
   }
-  const ranked = bm25(nb);
+  const ranked = bm25(nb, out.intents);
   const seen = new Set();
   for (const [s, d] of ranked) {
     if (out.article && d.num === out.article.article.num) continue; // already shown whole
     const key = `${d.num}-${d.clause}`;
     if (seen.has(key)) continue; seen.add(key);
+    if (d.text.length < 90 && /quy dinh chi tiet/.test(norm(d.text))) continue; // "Chính phủ quy định chi tiết Điều này."
+
     if (out.def && d.num === 4 && d.clause === out.def.clause) continue;
+    if (out.compare && d.num === 4 && out.compare.some((c) => c.clause === d.clause)) continue;
     out.hits.push({ score: s, ...d });
     if (out.hits.length >= (out.article || out.def ? 2 : 4)) break;
   }
   // keep only hits that are reasonably close to the top score; flag weak matches
   if (out.hits.length) { const top = out.hits[0].score; out.hits = out.hits.filter((h) => h.score >= top * 0.45); out.weak = top < 12; }
+  // short question that fits several articles about equally: offer a choice
+  if (!out.def && !out.article && !out.ref && !out.followup && !out.compare && out.hits.length >= 2 && qcore.length <= 3) {
+    const arts = [...new Set(out.hits.filter((h) => h.score >= out.hits[0].score * 0.8).map((h) => h.num))];
+    if (arts.length >= 2) out.ambiguous = arts.slice(0, 3).map((n) => getArticle(n)).filter(Boolean);
+  }
+  // nothing found: suggest the closest article titles
+  if (!out.def && !out.article && !out.ref && !out.hits.length && !out.compare) {
+    const sc = titles.map((ti) => ({ num: ti.num, s: ti.toks.filter((x) => qset.has(x) && !GENERIC.has(x)).length })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 3);
+    out.suggest = sc.map((x) => getArticle(x.num)).filter(Boolean);
+  }
+  const trig = new Set(); for (const k in INTENTS) for (const w of String(INTENTS[k].q).replace(/[^a-z\s|]/g, ' ').split(/[\s|]+/)) if (w) trig.add(w);
+  out.terms = qcore.filter((x) => !GENERIC.has(x) && !trig.has(x));
+  if (!out.terms.length) out.terms = qcore.filter((x) => !trig.has(x));
+  const seq = nb.replace(/[^a-z0-9%\s]/g, ' ').split(/\s+/).filter((x) => x && !STOP.has(x) && !trig.has(x));
+  out.bigrams = []; for (let i = 0; i + 1 < seq.length; i++) out.bigrams.push(seq[i] + ' ' + seq[i + 1]);
   return out;
 }
 
@@ -218,13 +314,43 @@ function displayText(num, clause, point) {
   return [k.text, ...k.extra, ...k.points.map((p) => `${p.id}) ${[p.text, ...p.extra].join(' ')}`)].join(' ');
 }
 function clip(s, n = 420) { return s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s; }
+let hlTerms = [];
+function sentenceScore(sen, terms) { const ws = new Set(norm(sen).replace(/[^a-z0-9%\s]/g, ' ').split(/\s+/)); let sc = 0; for (const x of terms) if (ws.has(x)) sc++; return sc; }
+// For long provisions, show the window around the sentence that best matches the question instead of the first 420 characters.
+function clipAround(text, terms, n = 420) {
+  if (text.length <= n || !terms.length) return clip(text, n);
+  const parts = text.split(/(?<=[.;:])\s+|\s+(?=[a-zđ]\)\s)/).filter(Boolean);
+  let bi = 0, bs = -1; parts.forEach((p, i) => { const sc = sentenceScore(p, terms); if (sc > bs) { bs = sc; bi = i; } });
+  if (bs <= 0 || bi === 0) return clip(text, n);
+  let out = parts[bi]; let j = bi + 1;
+  while (j < parts.length && out.length + parts[j].length + 1 <= n) { out += ' ' + parts[j]; j++; }
+  return '…' + clip(out, n);
+}
+let hlPhrases = [];
+function hl(text) {
+  if (!hlPhrases.length && !hlTerms.length) return esc(text);
+  const words = text.split(/(\s+)/); // words and separators alternate
+  const keys = words.map((w) => norm(w).replace(/[^a-z0-9%]/g, ''));
+  const phr = new Set(hlPhrases); const singles = new Set(hlTerms.filter((x) => !GENERIC.has(x) && !['quyet', 'dinh', 'duoc', 'su', 'dung', 'thuc', 'hien', 'viec', 'nhiem', 'vu'].includes(x)));
+  const out = []; let i = 0;
+  while (i < words.length) {
+    if (i % 2 === 1 || !keys[i]) { out.push(esc(words[i])); i++; continue; }
+    let took = 0;
+    for (let L = 6; L >= 2; L--) { const end = i + 2 * (L - 1); if (end >= words.length) continue; const k = []; for (let j = i; j <= end; j += 2) k.push(keys[j]); if (phr.has(k.join(' '))) { took = L; break; } }
+    if (took) { const end = i + 2 * (took - 1); out.push('<mark>' + esc(words.slice(i, end + 1).join('')) + '</mark>'); i = end + 1; continue; }
+    out.push(singles.has(keys[i]) ? `<mark>${esc(words[i])}</mark>` : esc(words[i])); i++;
+  }
+  return out.join('');
+}
 function citeHTML(num, clause, point, text) {
   const href = `#/doc/${num}${clause ? `/k${num}-${clause}${point ? '-' + point : ''}` : ''}`;
-  return `<div class="cite"><span class="where"><a href="${href}">${clauseLabel(num, clause, point)}</a></span><q>${esc(clip(text))}</q>${text.length > 420 ? `<p class="more"><a href="${href}">${t('agent.readmore')} ${num}</a></p>` : ''}</div>`;
+  return `<div class="cite"><span class="where"><a href="${href}">${clauseLabel(num, clause, point)}</a></span><q>${hl(clipAround(text, hlTerms))}</q>${text.length > 420 ? `<p class="more"><a href="${href}">${t('agent.readmore')} ${num}</a></p>` : ''}</div>`;
 }
 function lead(res) {
   const vi = state.lang === 'vi';
   const pretty = [];
+  if (res.compare) return vi ? `Bạn muốn phân biệt <b>${esc(res.compare[0].term)}</b> và <b>${esc(res.compare[1].term)}</b>. Điều 4 giải thích hai từ ngữ này như sau:` : `You want to tell <b>${esc(res.compare[0].term)}</b> and <b>${esc(res.compare[1].term)}</b> apart. Article 4 explains both terms:`;
+  if (res.ambiguous) return vi ? 'Câu hỏi ngắn này có thể thuộc vài điều khác nhau. Mình đưa các quy định gần nhất, bạn chọn hướng muốn xem sâu hơn ở cuối:' : 'This short question could belong to several articles. Here are the closest provisions; pick a direction at the end to go deeper:';
   for (const m of res.mapped) { const d = defs.find((x) => x.n === m); if (d) pretty.push(d.term); }
   if (res.def && !pretty.includes(res.def.term)) pretty.unshift(res.def.term);
   if (res.followup) return vi ? 'Tiếp theo câu trước, mình tìm thêm trong Luật:' : 'Following on from your last question, here is what the Law says:';
@@ -235,7 +361,16 @@ function lead(res) {
   return vi ? 'Mình đã tìm trong Luật, đây là các quy định liên quan (trích nguyên văn):' : 'I searched the Law; these are the relevant provisions (quoted verbatim):';
 }
 function renderLocal(res) {
-  let h = `<p>${lead(res)}</p>`;
+  const vi = state.lang === 'vi';
+  hlTerms = res.terms || [];
+  hlPhrases = [...(res.mapped || []), ...(res.def ? [res.def.n] : []), ...(res.compare ? res.compare.map((d) => d.n) : []), ...(res.bigrams || [])].map((x) => x.replace(/[^a-z0-9%\s]/g, ' ').replace(/\s+/g, ' ').trim()).filter((x) => x.includes(' '));
+  let h = '';
+  if (res.fixes && res.fixes.length) h += `<p class="muted" style="font-size:13px">${vi ? 'Mình hiểu' : 'I read'} ${res.fixes.map(([a, b]) => `“${esc(a)}” ${vi ? 'là' : 'as'} “${esc(b)}”`).join(', ')}.</p>`;
+  h += `<p>${lead(res)}</p>`;
+  if (res.compare) {
+    const e = getArticle(4);
+    for (const d of res.compare) { const k = e.article.clauses.find((x) => x.num === d.clause); h += citeHTML(4, k.num, null, [k.text, ...k.extra, ...k.points.map((p) => `${p.id}) ${p.text}`)].join(' ')); }
+  }
   if (res.ref) { h += citeHTML(res.ref.num, res.ref.clause, res.ref.point, res.ref.text); if (!res.hits.length) return h; }
   if (res.def) {
     const e = getArticle(4); const k = e.article.clauses.find((x) => x.num === res.def.clause);
@@ -247,13 +382,16 @@ function renderLocal(res) {
     h += `<p>${t('agent.article')} ${a.num}. ${esc(a.title)}</p>` + citeHTML(a.num, null, null, body);
   }
   if (res.hits.length) {
-    h += `<p>${t('agent.found')}</p>`;
+    const it = (res.intents || []).find((x) => ['who', 'when', 'amount', 'allow', 'case', 'list'].includes(x));
+    const names = vi ? { who: 'Về thẩm quyền (ai quyết định), Luật quy định:', when: 'Về thời hạn, Luật quy định:', amount: 'Về mức, tỷ lệ, Luật quy định:', allow: 'Về việc có được phép hay không, Luật quy định:', case: 'Trường hợp bạn nêu được Luật xử lý như sau:', list: 'Danh mục theo Luật gồm:' } : { who: 'On who has the power to decide, the Law says:', when: 'On the time limit, the Law says:', amount: 'On the level or ratio, the Law says:', allow: 'On whether it is allowed, the Law says:', case: 'The Law handles the case you describe as follows:', list: 'The list under the Law is:' };
+    h += `<p>${it ? names[it] : t('agent.found')}</p>`;
     for (const x of res.hits) h += citeHTML(x.num, x.clause, x.point, displayText(x.num, x.clause, x.point));
   }
-  if (!res.def && !res.article && !res.hits.length && !res.ref) {
-    const vi = state.lang === 'vi';
+  if (res.ambiguous) h += `<p>${vi ? 'Bạn đang hỏi về:' : 'Did you mean:'}</p><div class="chips">${res.ambiguous.map((e) => `<button type="button" class="chip">${esc(sentence(e.article.title))} (${t('doc.article')} ${e.article.num})</button>`).join('')}</div>`;
+  if (!res.def && !res.article && !res.hits.length && !res.ref && !res.compare) {
     const ex = t('agent.examples'); const list = Array.isArray(ex) ? ex.slice(0, 3) : [];
-    h = `<p>${t('agent.none')}</p><p>${vi ? 'Bạn có thể hỏi bằng lời thường, ví dụ:' : 'You can ask in everyday words, for example:'}</p><div class="chips">${[...(vi ? ['Tiền dự phòng dùng để làm gì?', 'Nếu địa phương thu không đủ thì sao?', 'Ai quyết định xài tiền dự phòng?'] : ['What is the reserve money used for?', 'What if a locality collects less revenue than planned?', 'Who decides how the reserve is spent?'])].map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`;
+    const sug = res.suggest.length ? `<p>${vi ? 'Có thể bạn muốn tìm:' : 'Perhaps you meant:'}</p><div class="chips">${res.suggest.map((e) => `<button type="button" class="chip">${t('doc.article')} ${e.article.num}</button>`).join('')}</div>` : '';
+    h = (res.fixes && res.fixes.length ? h.split('<p>')[0] + '<p>' + h.split('<p>')[1].split('</p>')[0] + '</p>' : '') + `<p>${t('agent.none')}</p>${sug}<p>${vi ? 'Bạn có thể hỏi bằng lời thường, ví dụ:' : 'You can ask in everyday words, for example:'}</p><div class="chips">${[...(vi ? ['Tiền dự phòng dùng để làm gì?', 'Nếu địa phương thu không đủ thì sao?', 'Ai quyết định xài tiền dự phòng?'] : ['What is the reserve money used for?', 'What if a locality collects less revenue than planned?', 'Who decides how the reserve is spent?'])].map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`;
   }
   return h;
 }

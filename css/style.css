@@ -287,6 +287,8 @@ h3 { font-size: 18px; font-weight: 600; }
 .msg.bot .cite .where { display: block; font-size: 12px; font-weight: 600; color: var(--cobalt); margin-bottom: 2px; }
 .msg.bot .cite .where a { color: inherit; }
 .msg.bot .cite q { font-size: 14px; quotes: "\201C" "\201D"; color: var(--ink); }
+.msg.bot .cite mark { background: #FDE68A; color: #111; padding: 0 2px; border-radius: 3px; }
+[data-theme="dark"] .msg.bot .cite mark { background: #92400E; color: #fff; }
 .msg.bot .cite .more { margin: 2px 0 0; font-size: 12px; }
 .msg.bot .thinking { color: var(--muted); font-style: italic; }
 .agent-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); background: var(--paper); }

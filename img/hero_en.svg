@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" width="640" height="440" role="img" aria-label="A courthouse with columns, a scroll with a pen, and scales of justice on law books">
+  <ellipse cx="330" cy="250" rx="300" ry="190" fill="#EEF4FF"/>
+  <ellipse cx="330" cy="420" rx="280" ry="12" fill="#E1E8F3"/>
+  <g>
+    <polygon points="330,36 486,122 174,122" fill="#1D4ED8"/>
+    <polygon points="330,58 456,122 204,122" fill="#1740B5"/>
+    <circle cx="330" cy="98" r="15" fill="#FFFFFF"/>
+    <rect x="182" y="122" width="296" height="22" fill="#0B2545"/>
+    <g fill="#C9D7F0">
+      <rect x="208" y="158" width="38" height="170"/>
+      <rect x="311" y="158" width="38" height="170"/>
+      <rect x="414" y="158" width="38" height="170"/>
+    </g>
+    <g stroke="#AFC4EE" stroke-width="3">
+      <path d="M217 162v162M227 162v162M237 162v162"/>
+      <path d="M320 162v162M330 162v162M340 162v162"/>
+      <path d="M423 162v162M433 162v162M443 162v162"/>
+    </g>
+    <g fill="#8FB0FF">
+      <rect x="202" y="144" width="50" height="14" rx="3"/>
+      <rect x="305" y="144" width="50" height="14" rx="3"/>
+      <rect x="408" y="144" width="50" height="14" rx="3"/>
+      <rect x="202" y="328" width="50" height="12" rx="3"/>
+      <rect x="305" y="328" width="50" height="12" rx="3"/>
+      <rect x="408" y="328" width="50" height="12" rx="3"/>
+    </g>
+    <rect x="168" y="340" width="324" height="14" rx="3" fill="#8FB0FF"/>
+    <rect x="148" y="354" width="364" height="14" rx="3" fill="#C9D7F0"/>
+  </g>
+  <g>
+    <path d="M60 268c0-14 10-22 24-22h150c14 0 22 8 22 22v120c0 10-6 16-16 16H90c-18 0-30-10-30-28z" fill="#FFFFFF" stroke="#C9D7F0" stroke-width="3"/>
+    <rect x="46" y="238" width="210" height="30" rx="15" fill="#E1E8F3" stroke="#C9D7F0" stroke-width="3"/>
+    <circle cx="61" cy="253" r="8" fill="#FFFFFF" stroke="#C9D7F0" stroke-width="3"/>
+    <g fill="#C9D7F0">
+      <rect x="86" y="292" width="128" height="9" rx="4.5"/>
+      <rect x="86" y="314" width="110" height="9" rx="4.5"/>
+      <rect x="86" y="336" width="124" height="9" rx="4.5"/>
+      <rect x="86" y="358" width="90" height="9" rx="4.5"/>
+    </g>
+    <rect x="86" y="292" width="60" height="9" rx="4.5" fill="#1D4ED8"/>
+    <g transform="rotate(32 214 318)">
+      <rect x="206" y="226" width="16" height="150" rx="8" fill="#0B2545"/>
+      <rect x="206" y="258" width="16" height="10" fill="#F2B544"/>
+      <rect x="206" y="226" width="16" height="22" rx="8" fill="#1D4ED8"/>
+      <polygon points="206,376 222,376 214,400" fill="#F2B544"/>
+      <polygon points="211,392 217,392 214,402" fill="#0B2545"/>
+    </g>
+  </g>
+  <g>
+    <rect x="416" y="384" width="190" height="26" rx="5" fill="#1D4ED8"/>
+    <rect x="416" y="384" width="12" height="26" rx="3" fill="#1740B5"/>
+    <rect x="428" y="360" width="166" height="24" rx="5" fill="#F05A4F"/>
+    <rect x="428" y="360" width="10" height="24" rx="3" fill="#C63F36"/>
+    <text x="517" y="403" text-anchor="middle" font-family="Be Vietnam Pro, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" letter-spacing="3">LAW</text>
+    <ellipse cx="511" cy="356" rx="48" ry="10" fill="#D9981F"/>
+    <rect x="503" y="252" width="16" height="104" fill="#F2B544"/>
+    <rect x="495" y="330" width="32" height="12" rx="4" fill="#D9981F"/>
+    <circle cx="511" cy="246" r="12" fill="#F2B544"/>
+    <rect x="430" y="256" width="162" height="8" rx="4" fill="#D9981F"/>
+    <circle cx="511" cy="260" r="7" fill="#0B2545"/>
+    <path d="M440 262l-22 56M440 262l22 56" stroke="#D9981F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M408 320h64a32 15 0 0 1-64 0z" fill="#F2B544"/>
+    <ellipse cx="440" cy="320" rx="32" ry="5" fill="#D9981F"/>
+    <path d="M582 262l-22 56M582 262l22 56" stroke="#D9981F" stroke-width="3" stroke-linecap="round"/>
+    <path d="M550 320h64a32 15 0 0 1-64 0z" fill="#F2B544"/>
+    <ellipse cx="582" cy="320" rx="32" ry="5" fill="#D9981F"/>
+  </g>
+</svg>

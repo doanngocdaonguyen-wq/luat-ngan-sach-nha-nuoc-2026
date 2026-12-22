@@ -139,7 +139,7 @@ function viewHome() {
       <p class="hero-lede">${t('home.lede')}</p>
       <div class="row"><a class="btn big" href="#/doc/1">${t('home.read')}</a><a class="btn big ghost" href="#/quiz">${t('home.quiz.title')}</a></div>
     </div>
-    <div class="hero-art"><img src="img/hero.svg" alt="" width="640" height="440" decoding="async"></div>
+    <div class="hero-art"><img src="${state.lang === 'en' ? 'img/hero_en.svg' : 'img/hero.svg'}" alt="" width="640" height="440" decoding="async"></div>
   </section>
   <div class="strip">
     <p>${t('home.strip')}</p>

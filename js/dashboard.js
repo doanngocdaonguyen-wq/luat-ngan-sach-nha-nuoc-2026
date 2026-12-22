@@ -51,7 +51,7 @@ function render() {
   const attempts = loadAttempts();
   if (!attempts.length) {
     root.innerHTML = `<div class="page-head"><div><h1>${t('dash.title')}</h1><p>${t('dash.lede')}</p></div></div>
-      <div class="panel empty-state"><img src="img/hero.svg" alt="" width="640" height="440"><h2>${t('dash.empty.title')}</h2><p>${t('dash.empty.desc')}</p><a class="btn big" href="#/quiz">${t('home.quiz.title')}</a></div>`;
+      <div class="panel empty-state"><img src="${state.lang === 'en' ? 'img/hero_en.svg' : 'img/hero.svg'}" alt="" width="640" height="440"><h2>${t('dash.empty.title')}</h2><p>${t('dash.empty.desc')}</p><a class="btn big" href="#/quiz">${t('home.quiz.title')}</a></div>`;
     return;
   }
   const answered = attempts.reduce((n, a) => n + a.total, 0);
