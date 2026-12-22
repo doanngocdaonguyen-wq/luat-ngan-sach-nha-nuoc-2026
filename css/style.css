@@ -249,12 +249,14 @@ h3 { font-size: 18px; font-weight: 600; }
 /* ---------- agent ---------- */
 .agent-fab {
   position: fixed; right: 24px; bottom: 24px; z-index: 50;
-  display: inline-flex; align-items: center; gap: 10px;
-  padding: 14px 20px; border-radius: 999px; border: 0;
-  background: var(--cobalt); color: #fff; font-weight: 600; font-size: 15px;
+  display: grid; place-items: center;
+  width: 58px; height: 58px; padding: 0; border-radius: 50%; border: 0;
+  background: var(--cobalt); color: #fff;
   box-shadow: 0 14px 30px -10px rgba(29, 78, 216, .55);
   transition: transform .15s ease;
 }
+.agent-fab svg { width: 26px; height: 26px; }
+.agent-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .agent-fab:hover { transform: translateY(-2px); }
 .agent-fab[aria-expanded="true"] { display: none; }
 .agent-panel {
@@ -476,7 +478,7 @@ h3 { font-size: 18px; font-weight: 600; }
   .match-grid { grid-template-columns: 1fr; }
   .chapter-intro ol { columns: 1; }
   .agent-panel { right: 8px; bottom: 8px; left: 8px; width: auto; height: min(78vh, 640px); }
-  .agent-fab { right: 12px; bottom: 12px; padding: 12px 16px; }
+  .agent-fab { right: 14px; bottom: 14px; }
   .g { grid-template-columns: 1fr; }
   .csteps.w3, .csteps.w2, .csteps.flow { grid-template-columns: 1fr; }
   .csteps.flow .chapter-card::after { display: none; }
