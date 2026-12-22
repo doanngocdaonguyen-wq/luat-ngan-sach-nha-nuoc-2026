@@ -1,6 +1,6 @@
 // Service worker. App shell: stale-while-revalidate (instant load, silent refresh). Data: network-first with cache fallback.
-const VERSION = 'v2026-12-22-3';
-const SHELL = ['./', './index.html', './css/style.css', './js/app.js', './js/agent.js', './js/quiz.js', './js/match.js', './icon.svg', './manifest.webmanifest'];
+const VERSION = 'v2026-12-22-4';
+const SHELL = ['./', './index.html', './css/style.css', './js/app.js', './js/agent.js', './js/quiz.js', './js/match.js', './js/dashboard.js', './img/hero.svg', './icon.svg', './manifest.webmanifest'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

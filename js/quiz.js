@@ -1,5 +1,6 @@
 // Multiple-choice quiz. Every question carries a ref {num, clause, point}; feedback quotes that provision.
 import { state, t, esc, getArticle, clauseLabel } from './app.js';
+import { recordAttempt } from './dashboard.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const L = (o) => (o && typeof o === 'object') ? (o[state.lang] ?? o.vi) : o;
@@ -83,11 +84,12 @@ function result() {
   const label = `${score}/${qs.length}`;
   const prev = localStorage.getItem(bestKey(id));
   if (!prev || score > Number(prev.split('/')[0])) localStorage.setItem(bestKey(id), label);
+  if (!run.recorded) { run.recorded = true; recordAttempt({ id, score, total: qs.length, items: qs.map((q, i) => ({ num: q.ref.num, clause: q.ref.clause || null, point: q.ref.point || null, ok: answers[i] === q.answer })) }); }
   root.innerHTML = `<div class="quiz"><div class="qcard result">
     <div class="qn">${esc(run.title)}</div>
     <h1>${t('quiz.result')}</h1>
     <div class="score">${score}<small>/${qs.length}</small></div>
-    <div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href="#/quiz/${id}" id="again">${t('quiz.again')}</a><a class="btn ghost" href="#/quiz">${t('quiz.back')}</a></div>
+    <div class="row" style="justify-content:center;margin-top:18px"><a class="btn" href="#/quiz/${id}" id="again">${t('quiz.again')}</a><a class="btn ghost" href="#/quiz">${t('quiz.back')}</a><a class="btn ghost" href="#/dashboard">${t('quiz.dash')}</a></div>
     <div class="review">${qs.map((q, i) => `<div class="r ${answers[i] === q.answer ? 'ok' : 'bad'}"><span>${esc(L(q.q))}<br><small class="muted">${esc(L(q.options[q.answer]))} · <a href="${refLink(q.ref)}">${clauseLabel(q.ref.num, q.ref.clause, q.ref.point)}</a></small></span></div>`).join('')}</div>
   </div></div>`;
   $('#again', root).addEventListener('click', (e) => { e.preventDefault(); start(id); window.scrollTo({ top: 0 }); });

@@ -2,6 +2,7 @@
 import { Agent } from './agent.js';
 import { Quiz } from './quiz.js';
 import { Match } from './match.js';
+import { Dashboard } from './dashboard.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -115,28 +116,41 @@ function viewHome() {
   const law = lawFor();
   const nArt = law.chapters.reduce((n, c) => n + c.articles.length, 0);
   const nCl = law.chapters.reduce((n, c) => n + c.articles.reduce((m, a) => m + a.clauses.length, 0), 0);
+  const nQ = (state.quiz?.sets || []).reduce((n, s) => n + s.questions.length, 0);
+  const nP = (state.match?.sets || []).reduce((n, s) => n + s.pairs.length, 0);
   const chapters = law.chapters.map((c) => `<li><a class="chapter-card" href="#/doc/${c.articles[0].num}">
       <span class="roman">${c.num}</span>
       <span><span class="ct">${esc(c.title)}</span><span class="cr">${t('doc.article')} ${c.articles[0].num}–${c.articles[c.articles.length - 1].num}</span></span>
     </a></li>`).join('');
+  const ico = {
+    quiz: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    match: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/><path d="M11 7.5h4a2 2 0 0 1 2 2V13"/></svg>',
+    agent: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+  };
   return `<section class="hero">
     <div>
-      <h1 class="hero-title"><small>${t('home.kicker')}</small>${t('brand')} 2026</h1>
+      <h1 class="hero-title"><small>${t('home.kicker')}</small>${t('home.title')}</h1>
       <p class="hero-lede">${t('home.lede')}</p>
       <div class="row"><a class="btn big" href="#/doc/1">${t('home.read')}</a><a class="btn big ghost" href="#/quiz">${t('home.quiz.title')}</a></div>
     </div>
+    <div class="hero-art"><img src="img/hero.svg" alt="" width="640" height="440" decoding="async"></div>
+  </section>
+  <div class="strip">
+    <p>${t('home.strip')}</p>
     <div class="hero-facts">
       <div class="fact"><b>${law.chapters.length}</b><span>${t('home.chapters')}</span></div>
       <div class="fact"><b>${nArt}</b><span>${t('home.articles')}</span></div>
       <div class="fact"><b>${nCl}</b><span>${t('home.clauses')}</span></div>
+      ${nQ ? `<div class="fact"><b>${nQ}</b><span>${t('home.questions')}</span></div>` : ''}
+      ${nP ? `<div class="fact"><b>${nP}</b><span>${t('home.pairs')}</span></div>` : ''}
     </div>
-  </section>
+  </div>
   <h2>${t('home.chapters.title')}</h2>
   <ul class="chapters">${chapters}</ul>
   <div class="home-actions">
-    <a class="action-card" href="#/quiz"><h3>${t('home.quiz.title')}</h3><p>${t('home.quiz.desc')}</p><span class="go">${t('home.go')}</span></a>
-    <a class="action-card" href="#/match"><h3>${t('home.match.title')}</h3><p>${t('home.match.desc')}</p><span class="go">${t('home.go')}</span></a>
-    <a class="action-card" href="#/agent"><h3>${t('home.agent.title')}</h3><p>${t('home.agent.desc')}</p><span class="go">${t('home.open')}</span></a>
+    <a class="action-card" href="#/quiz"><span class="ic">${ico.quiz}</span><h3>${t('home.quiz.title')}</h3><p>${t('home.quiz.desc')}</p><span class="go">${t('home.go')} →</span></a>
+    <a class="action-card" href="#/match"><span class="ic coral">${ico.match}</span><h3>${t('home.match.title')}</h3><p>${t('home.match.desc')}</p><span class="go">${t('home.go')} →</span></a>
+    <a class="action-card" href="#/agent"><span class="ic gold">${ico.agent}</span><h3>${t('home.agent.title')}</h3><p>${t('home.agent.desc')}</p><span class="go">${t('home.open')} →</span></a>
   </div>`;
 }
 
@@ -193,7 +207,7 @@ function route() {
   const main = $('#main');
   $$('.nav a').forEach((a) => a.removeAttribute('aria-current'));
   const nav = $(`.nav a[data-nav="${path}"]`); if (nav) nav.setAttribute('aria-current', 'page');
-  Quiz.leave(); Match.leave();
+  Quiz.leave(); Match.leave(); Dashboard.leave();
   if (path === '' ) main.innerHTML = viewHome();
   else if (path === 'doc') {
     main.innerHTML = viewDoc(arg || 1, searchHl); searchHl = null;
@@ -204,6 +218,7 @@ function route() {
   }
   else if (path === 'quiz') { main.innerHTML = ''; Quiz.mount(main, arg); window.scrollTo({ top: 0 }); }
   else if (path === 'match') { main.innerHTML = ''; Match.mount(main, arg); window.scrollTo({ top: 0 }); }
+  else if (path === 'dashboard') { main.innerHTML = ''; Dashboard.mount(main); window.scrollTo({ top: 0 }); }
   else if (path === 'glossary') {
     main.innerHTML = viewGlossary();
     $('#gloss-q', main).addEventListener('input', (e) => { const v = e.target.value; const g = $('.gloss', main); g.outerHTML = viewGlossary(v).split('<div class="gloss">')[1].replace(/<\/div>$/, ''); $('#gloss-q', main).focus(); });
@@ -293,6 +308,7 @@ async function boot() {
   applyTheme();
   $('#theme-toggle').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('theme', state.theme); applyTheme(); });
   $('#lang-toggle').addEventListener('click', () => setLang(state.lang === 'vi' ? 'en' : 'vi'));
+  $('#agent-open-top').addEventListener('click', () => Agent.open());
   const [ui, vi] = await Promise.all([loadJSON('data/ui.json'), loadJSON('data/law_vi.json')]);
   state.ui = ui; state.law.vi = vi;
   applyLang();
@@ -303,7 +319,7 @@ async function boot() {
     loadJSON('data/match.json').then((d) => (state.match = d)).catch(() => (state.match = { sets: [] })),
     loadJSON('data/glossary.json').then((d) => (state.glossary = d)).catch(() => (state.glossary = [])),
   ]);
-  state.ready = extras.then(() => { searchIndex = null; if (location.hash.startsWith('#/quiz') || location.hash.startsWith('#/match') || location.hash.startsWith('#/glossary') || state.lang === 'en') route(); });
+  state.ready = extras.then(() => { searchIndex = null; if (/^#\/(quiz|match|glossary|dashboard)/.test(location.hash) || location.hash === '' || location.hash === '#/' || state.lang === 'en') route(); });
   initSearch();
   Agent.init();
   window.addEventListener('hashchange', route);
