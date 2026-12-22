@@ -121,7 +121,7 @@ function viewHome() {
     </a></li>`).join('');
   return `<section class="hero">
     <div>
-      <h1 class="hero-title"><small>${t('home.kicker')}</small>${esc(law.title)}</h1>
+      <h1 class="hero-title"><small>${t('home.kicker')}</small>${t('brand')} 2026</h1>
       <p class="hero-lede">${t('home.lede')}</p>
       <div class="row"><a class="btn big" href="#/doc/1">${t('home.read')}</a><a class="btn big ghost" href="#/quiz">${t('home.quiz.title')}</a></div>
     </div>
