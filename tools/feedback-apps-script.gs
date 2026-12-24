@@ -1,13 +1,11 @@
 // Google Apps Script for the feedback form of the Luật Ngân sách nhà nước 2026 site.
-// 1. Open your Google Sheet -> Extensions (Tiện ích) -> Apps Script, delete the sample code, paste this file, save.
-// 2. Deploy (Triển khai) -> New deployment -> type "Web app" -> Execute as: Me -> Who has access: Anyone -> Deploy.
-//    After any later edit: Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy (the URL stays the same).
-// 3. The Web app URL (ends with /exec) goes into FEEDBACK_ENDPOINT in js/app.js.
-// Every submission becomes one row and one email to the account that owns this script.
+// Paste into the Apps Script of the Google Sheet, save, then Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy.
+// Every submission becomes one row in the sheet and one email to NOTIFY_EMAIL.
 
 var HEADERS = ['Time', 'Type', 'Message', 'Sender name', 'Contact email', 'Language', 'Page', 'Browser'];
 var TYPES = { gopy: 'Suggestion', loi: 'Bug report', khieunai: 'Complaint', khac: 'Other' };
 var NOTIFY_EMAIL = 'doanngocdaonguyen@gmail.com'; // where the notification goes
+var SENDER_NAME = 'Luật NSNN 2026 website';        // display name shown in the inbox
 
 function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
@@ -24,21 +22,21 @@ function doPost(e) {
 
   sheet.appendRow([new Date(), type, message, name, email, lang, page, ua]);
 
-  // Email notification
   try {
-    MailApp.sendEmail(
-      NOTIFY_EMAIL,
-      'Website feedback: ' + type + (name ? ' from ' + name : ''),
-      'Type: ' + type + '\n' +
-      'From: ' + (name || '(no name)') + '\n' +
-      'Contact email: ' + (email || '(none)') + '\n' +
-      'Page: ' + page + ' (' + lang + ')\n' +
-      'Time: ' + new Date().toString() + '\n\n' +
-      message + '\n\n' +
-      'Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
-    );
+    MailApp.sendEmail({
+      to: NOTIFY_EMAIL,
+      name: SENDER_NAME,
+      replyTo: email || NOTIFY_EMAIL,
+      subject: 'Website feedback: ' + type + (name ? ' from ' + name : ''),
+      body: 'Type: ' + type + '\n' +
+        'From: ' + (name || '(no name)') + '\n' +
+        'Contact email: ' + (email || '(none)') + '\n' +
+        'Page: ' + page + ' (' + lang + ')\n' +
+        'Time: ' + new Date().toString() + '\n\n' +
+        message + '\n\n' +
+        'Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+    });
   } catch (err) {
-    // The row is already saved; the reason shows under "Các lần thực thi" in Apps Script.
     console.error('Mail failed: ' + err);
   }
 
@@ -49,8 +47,8 @@ function doGet() {
   return ContentService.createTextOutput('Feedback endpoint is running.');
 }
 
-// Run this once by hand (choose testMail next to "Chạy", click Chạy) to grant the email permission and get a test email.
+// Run once by hand (choose testMail next to "Chạy", click Chạy) to grant the email permission and get a test email.
 function testMail() {
-  MailApp.sendEmail(NOTIFY_EMAIL, 'Test from feedback script', 'If you can read this, email works. Remaining daily quota: ' + MailApp.getRemainingDailyQuota());
+  MailApp.sendEmail({ to: NOTIFY_EMAIL, name: SENDER_NAME, subject: 'Test from feedback script', body: 'If you can read this, email works. Remaining daily quota: ' + MailApp.getRemainingDailyQuota() });
   console.log('Sent test email to ' + NOTIFY_EMAIL);
 }
