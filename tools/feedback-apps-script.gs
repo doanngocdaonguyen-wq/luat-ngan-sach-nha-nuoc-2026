@@ -7,6 +7,7 @@
 
 var HEADERS = ['Time', 'Type', 'Message', 'Sender name', 'Contact email', 'Language', 'Page', 'Browser'];
 var TYPES = { gopy: 'Suggestion', loi: 'Bug report', khieunai: 'Complaint', khac: 'Other' };
+var NOTIFY_EMAIL = 'doanngocdaonguyen@gmail.com'; // where the notification goes
 
 function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
@@ -23,10 +24,10 @@ function doPost(e) {
 
   sheet.appendRow([new Date(), type, message, name, email, lang, page, ua]);
 
-  // Email notification to the owner of this script (the Google account that deployed it)
+  // Email notification
   try {
     MailApp.sendEmail(
-      Session.getEffectiveUser().getEmail(),
+      NOTIFY_EMAIL,
       'Website feedback: ' + type + (name ? ' from ' + name : ''),
       'Type: ' + type + '\n' +
       'From: ' + (name || '(no name)') + '\n' +
@@ -37,7 +38,8 @@ function doPost(e) {
       'Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
     );
   } catch (err) {
-    // If mail fails (quota or permission), the row is still saved in the sheet.
+    // The row is already saved; the reason shows under "Các lần thực thi" in Apps Script.
+    console.error('Mail failed: ' + err);
   }
 
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
