@@ -2,7 +2,7 @@
 // Paste into the Apps Script of the Google Sheet, save, then Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy.
 // Every submission becomes one row in the sheet and one email to NOTIFY_EMAIL.
 
-var HEADERS = ['Time', 'Type', 'Message', 'Sender name', 'Contact email', 'Language', 'Page', 'Browser'];
+var HEADERS = ['ID', 'Time', 'Type', 'Message', 'Sender name', 'Contact email', 'Language', 'Page', 'Browser', 'Solved?'];
 var TYPES = { gopy: 'Suggestion', loi: 'Bug report', khieunai: 'Complaint', khac: 'Other' };
 var NOTIFY_EMAIL = 'doanngocdaonguyen@gmail.com'; // where the notification goes
 var SENDER_NAME = 'Luật NSNN 2026 website';        // display name shown in the inbox
@@ -20,15 +20,20 @@ function doPost(e) {
   var page = String(d.page || '');
   var ua = String(d.ua || '');
 
-  sheet.appendRow([new Date(), type, message, name, email, lang, page, ua]);
+  // ID = COM1, COM2, ... (one more than the number of data rows already in the sheet)
+  var id = 'COM' + sheet.getLastRow();
+  sheet.appendRow([id, new Date(), type, message, name, email, lang, page, ua, false]);
+  var row = sheet.getLastRow();
+  sheet.getRange(row, HEADERS.length).insertCheckboxes(); // "Solved?" tick box, unticked
 
   try {
     MailApp.sendEmail({
       to: NOTIFY_EMAIL,
       name: SENDER_NAME,
       replyTo: email || NOTIFY_EMAIL,
-      subject: 'Website feedback: ' + type + (name ? ' from ' + name : ''),
-      body: 'Type: ' + type + '\n' +
+      subject: '[' + id + '] Website feedback: ' + type + (name ? ' from ' + name : ''),
+      body: 'ID: ' + id + '\n' +
+        'Type: ' + type + '\n' +
         'From: ' + (name || '(no name)') + '\n' +
         'Contact email: ' + (email || '(none)') + '\n' +
         'Page: ' + page + ' (' + lang + ')\n' +
