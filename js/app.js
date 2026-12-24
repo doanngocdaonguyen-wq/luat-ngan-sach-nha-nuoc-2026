@@ -8,7 +8,7 @@ import { getName, hasIdentity, showWelcome, renderChip } from './user.js';
 import { openFeedback } from './feedback.js';
 
 // Google Apps Script web app URL that appends feedback to the owner's Google Sheet (tools/feedback-apps-script.gs). Empty = the button stays hidden.
-export const FEEDBACK_ENDPOINT = '';
+export const FEEDBACK_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwiEQVBvP92FcRajQvo_qhzFTjD39QsMK9FpbqMlRYNsGElzMXOYMD5RosTlcOMcmWXiQ/exec';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
