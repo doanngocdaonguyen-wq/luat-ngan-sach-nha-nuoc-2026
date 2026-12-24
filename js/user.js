@@ -26,20 +26,37 @@ export function greetName() { return getName(); }
 let overlay = null, onDone = null;
 function close() { if (overlay) { overlay.remove(); overlay = null; } document.body.style.overflow = ''; const f = onDone; onDone = null; if (f) f(); }
 
+const SLICE = ['#1D4ED8', '#60A5FA', '#0B2545', '#93C5FD', '#2563EB', '#BFDBFE', '#1E3A8A', '#7FA6FF', '#1740B5', '#DBEAFE', '#3B82F6', '#8FB0FF'];
+const DARK = new Set(['#1D4ED8', '#0B2545', '#2563EB', '#1E3A8A', '#1740B5', '#3B82F6']);
 function wheelSVG(names) {
-  const n = names.length, R = 150, cx = 160, cy = 160;
-  let paths = '';
+  const n = names.length, R = 140, cx = 170, cy = 170;
+  let slices = '', labels = '';
   for (let i = 0; i < n; i++) {
     const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
     const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0), x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
-    const mid = (a0 + a1) / 2; const tx = cx + R * 0.62 * Math.cos(mid), ty = cy + R * 0.62 * Math.sin(mid);
-    const light = ['#F2B544', '#7FA6FF', '#8FB0FF', '#EEF4FF', '#D9981F', '#36B47C'].includes(COLORS[i % COLORS.length]);
-    paths += `<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${COLORS[i % COLORS.length]}" stroke="#fff" stroke-width="2"/>`;
-    paths += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" fill="${light ? '#0B2545' : '#fff'}" font-size="10" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${(mid * 180 / Math.PI).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})">${esc(names[i])}</text>`;
+    const fill = SLICE[i % SLICE.length];
+    slices += `<path d="M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${R},${R} 0 0 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${fill}" stroke="#FFFFFF" stroke-width="2"/>`;
+    // label written along the radius, reading outward; slices on the left half are flipped so the text is never upside down
+    const deg = ((i + 0.5) / n) * 360 - 90;
+    const flip = deg > 90 || deg < -90;
+    labels += `<text x="${flip ? cx - 52 : cx + 52}" y="${cy}" transform="rotate(${deg} ${cx} ${cy})${flip ? ` rotate(180 ${cx} ${cy})` : ''}" fill="${DARK.has(fill) ? '#FFFFFF' : '#0B2545'}" font-size="12" font-weight="700" text-anchor="${flip ? 'end' : 'start'}" dominant-baseline="middle" letter-spacing=".02em">${esc(names[i])}</text>`;
   }
-  return `<svg class="wheel-svg" viewBox="0 0 320 320" width="320" height="320" aria-hidden="true"><g class="wheel-rot" style="transform-origin:160px 160px">${paths}<circle cx="${cx}" cy="${cy}" r="22" fill="#fff" stroke="#0B2545" stroke-width="3"/></g><polygon points="160,4 148,30 172,30" fill="#0B2545"/></svg>`;
+  // rim with "bulbs"
+  let bulbs = '';
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * 2 * Math.PI; bulbs += `<circle cx="${(cx + 153 * Math.cos(a)).toFixed(1)}" cy="${(cy + 153 * Math.sin(a)).toFixed(1)}" r="4.5" fill="${i % 2 ? '#FFFFFF' : '#F2B544'}"/>`; }
+  return `<svg class="wheel-svg" viewBox="0 0 340 340" width="340" height="340" aria-hidden="true">
+    <circle cx="${cx}" cy="${cy}" r="160" fill="#0B2545"/>
+    <circle cx="${cx}" cy="${cy}" r="146" fill="#1740B5"/>
+    <g class="wheel-rot" style="transform-origin:${cx}px ${cy}px">${slices}${labels}</g>
+    ${bulbs}
+    <g class="wheel-hub" data-act="spin" role="button" tabindex="0" style="cursor:pointer">
+      <circle cx="${cx}" cy="${cy}" r="42" fill="#FFFFFF" stroke="#0B2545" stroke-width="4"/>
+      <circle cx="${cx}" cy="${cy}" r="34" fill="#EEF4FF"/>
+      <text x="${cx}" y="${cy + 1}" text-anchor="middle" dominant-baseline="middle" font-size="17" font-weight="700" fill="#1D4ED8" class="wheel-hub-text">${esc(t('welcome.wheel.spin').replace('!', ''))}</text>
+    </g>
+    <polygon points="${cx},34 ${cx - 15},4 ${cx + 15},4" fill="#F05A4F" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+  </svg>`;
 }
-
 function render(step, data = {}) {
   const vi = state.lang === 'vi';
   const names = step === 'wheel' && !data.keep ? freshNames() : wheelNames;
@@ -61,7 +78,7 @@ function render(step, data = {}) {
     <div class="wheel-wrap">${wheelSVG(names)}</div>
     <p class="wheel-result" id="wheel-result" aria-live="polite">${data.done ? t('welcome.wheel.result', { name: `<b>${esc(names[data.idx])}</b>` }) : '&nbsp;'}</p>
     <div class="row welcome-actions">
-      ${data.done ? `<button type="button" class="btn" data-act="accept">${t('welcome.start')}</button><button type="button" class="btn ghost" data-act="spin">${t('welcome.wheel.again')}</button>` : `<button type="button" class="btn" data-act="spin" ${data.spinning ? 'disabled' : ''}>${t('welcome.wheel.spin')}</button>`}
+      ${data.done ? `<button type="button" class="btn" data-act="accept">${t('welcome.start')}</button><button type="button" class="btn ghost" data-act="spin">${t('welcome.wheel.again')}</button>` : `<span class="muted">${t('welcome.wheel.hint')}</span>`}
       <button type="button" class="btn ghost" data-act="back">${t('welcome.back')}</button>
     </div>`;
   $('.welcome', overlay).innerHTML = body;
@@ -78,7 +95,7 @@ function spin() {
   void rot.getBoundingClientRect();
   rot.style.transition = 'transform 4.2s cubic-bezier(.12,.72,.08,1)'; rot.style.transform = `rotate(${target}deg)`;
   overlay.dataset.idx = String(idx);
-  $('[data-act="spin"]', overlay)?.setAttribute('disabled', '');
+  overlay.querySelectorAll('[data-act="spin"]').forEach((b) => { b.setAttribute('disabled', ''); b.style.pointerEvents = 'none'; });
   setTimeout(() => { if (!overlay) return; render('wheel', { done: true, idx, keep: true }); const r = $('.wheel-rot', overlay); if (r) { r.style.transition = 'none'; r.style.transform = `rotate(${target % 360}deg)`; } }, 4300);
 }
 
@@ -100,6 +117,7 @@ export function showWelcome(done, { changing = false } = {}) {
     if (act === 'accept') { setAlias(wheelNames[Number(overlay.dataset.idx)]); toast(t('welcome.hello', { name: getName() })); close(); return; }
     if (act === 'forget') { clearIdentity(); close(); return; }
   });
+  overlay.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('wheel-hub')) { e.preventDefault(); spin(); } });
   overlay.addEventListener('submit', (e) => {
     e.preventDefault();
     const v = ($('#welcome-input', overlay)?.value || '').trim().replace(/\s+/g, ' ');

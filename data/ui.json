@@ -183,7 +183,8 @@
   "fb.cancel": "Hủy",
   "fb.sent": "Đã gửi. Cảm ơn bạn!",
   "fb.failed": "Không gửi được, bạn thử lại sau nhé.",
-  "fb.note": "Nội dung gửi kèm tên bạn đang dùng trên trang, ngôn ngữ và trang đang mở để dễ xử lý."
+  "fb.note": "Nội dung gửi kèm tên bạn đang dùng trên trang, ngôn ngữ và trang đang mở để dễ xử lý.",
+  "welcome.wheel.hint": "Bấm vào giữa vòng quay để quay."
  },
  "en": {
   "skip": "Skip navigation",
@@ -369,6 +370,7 @@
   "fb.cancel": "Cancel",
   "fb.sent": "Sent. Thank you!",
   "fb.failed": "Could not send, please try again later.",
-  "fb.note": "Your message is sent with the name you use on this site, the language and the page you are on, to make it easier to handle."
+  "fb.note": "Your message is sent with the name you use on this site, the language and the page you are on, to make it easier to handle.",
+  "welcome.wheel.hint": "Tap the centre of the wheel to spin."
  }
 }
