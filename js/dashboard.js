@@ -62,7 +62,6 @@ function render() {
   const avg = (arr) => (arr.length ? Math.round(arr.reduce((n, a) => n + pct(a.score, a.total), 0) / arr.length) : null);
   const recentAvg = avg(recent), earlierAvg = avg(earlier);
   const delta = earlierAvg === null ? null : recentAvg - earlierAvg;
-  const days = new Set(attempts.map((a) => new Date(a.ts).toDateString())).size;
 
   // per set
   const bySet = new Map();
@@ -88,7 +87,7 @@ function render() {
   root.innerHTML = `<div class="page-head"><div><h1>${getName() ? t('dash.hi', { name: esc(getName()) }) : t('dash.title')}</h1><p>${t('dash.lede')}</p></div><a class="btn" href="#/quiz">${t('dash.newquiz')}</a></div>
   <div class="dash">
     <div class="kpis">
-      <div class="kpi"><b>${attempts.length}</b><span>${t('dash.attempts')} · ${days} ${t('dash.days')}</span></div>
+      <div class="kpi"><b>${attempts.length}</b><span>${t('dash.attempts')}</span></div>
       <div class="kpi"><b>${answered}</b><span>${t('dash.answered')} · ${correct} ${t('dash.correct')}</span></div>
       <div class="kpi"><b>${overall}%</b><span>${t('dash.accuracy')}</span></div>
       <div class="kpi"><b>${recentAvg}%${delta === null ? '' : `<span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '+' : ''}${delta}</span>`}</b><span>${t('dash.recent')}</span></div>
