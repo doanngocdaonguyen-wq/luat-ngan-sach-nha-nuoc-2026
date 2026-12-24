@@ -343,7 +343,11 @@ async function boot() {
   route();
   window.addEventListener('offline', () => toast(t('offline')));
   if ('serviceWorker' in navigator) {
+    // when a new version takes over, reload once so every file comes from the same version
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (navigator.serviceWorker.controller && !reloaded) { reloaded = true; location.reload(); } });
     navigator.serviceWorker.register('sw.js').then((reg) => {
+      reg.update().catch(() => {});
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;
         w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) toast(t('updated'), 6000); });
