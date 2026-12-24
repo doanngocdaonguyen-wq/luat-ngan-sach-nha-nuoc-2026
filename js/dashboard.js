@@ -34,7 +34,7 @@ function chapterOf(num) { const e = getArticle(num); return e ? e.chapter : null
 
 function trendSVG(attempts) {
   const pts = attempts.slice(-20);
-  const W = 640, H = 220, padL = 36, padR = 16, padT = 14, padB = 28;
+  const W = 640, H = 240, padL = 44, padR = 44, padT = 26, padB = 40;
   const iw = W - padL - padR, ih = H - padT - padB;
   const x = (i) => padL + (pts.length === 1 ? iw / 2 : (i / (pts.length - 1)) * iw);
   const y = (p) => padT + ih - (p / 100) * ih;
@@ -42,10 +42,35 @@ function trendSVG(attempts) {
   const line = vals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   const area = pts.length > 1 ? `${line} L${x(pts.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z` : '';
   const grid = [0, 25, 50, 75, 100].map((g) => `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y(g)}" y2="${y(g)}"/><text class="lbl" x="${padL - 8}" y="${y(g) + 4}" text-anchor="end">${g}%</text>`).join('');
-  const dots = vals.map((v, i) => `<circle class="dot" cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="4"><title>${esc(setTitle(pts[i].id))} · ${pts[i].score}/${pts[i].total} · ${esc(fmtDate(pts[i].ts))}</title></circle>`).join('');
-  const first = pts[0], last = pts[pts.length - 1];
-  const xl = `<text class="lbl" x="${padL}" y="${H - 8}">${esc(fmtDate(first.ts).split(' ')[0])}</text>` + (pts.length > 1 ? `<text class="lbl" x="${W - padR}" y="${H - 8}" text-anchor="end">${esc(fmtDate(last.ts).split(' ')[0])}</text>` : '');
-  return `<svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('dash.trend'))}">${grid}${area ? `<path class="area" d="${area}"/>` : ''}<path class="line" d="${line}"/>${dots}${xl}</svg>`;
+  // value above every point; date below every point when there is room, otherwise every k-th point
+  const step = pts.length <= 7 ? 1 : Math.ceil(pts.length / 7);
+  const dots = pts.map((a, i) => {
+    const v = vals[i]; const cx = x(i).toFixed(1), cy = y(v).toFixed(1);
+    const dateLbl = (i % step === 0 || i === pts.length - 1) ? `<text class="lbl" x="${cx}" y="${H - 10}" text-anchor="middle">${esc(fmtDate(a.ts).split(' ')[0])}</text>` : '';
+    return `<text class="val" x="${cx}" y="${(y(v) - 10).toFixed(1)}" text-anchor="middle">${v}%</text>${dateLbl}<circle class="dot" data-i="${i}" cx="${cx}" cy="${cy}" r="6" tabindex="0"/>`;
+  }).join('');
+  return `<div class="trend-wrap"><svg class="trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t('dash.trend'))}">${grid}${area ? `<path class="area" d="${area}"/>` : ''}<path class="line" d="${line}"/>${dots}</svg><div class="trend-tip" hidden></div></div>`;
+}
+function bindTrend(root, attempts) {
+  const pts = attempts.slice(-20); const wrap = $('.trend-wrap', root); if (!wrap) return;
+  const tip = $('.trend-tip', wrap);
+  const show = (dot) => {
+    const a = pts[Number(dot.dataset.i)]; if (!a) return;
+    tip.innerHTML = `<b>${esc(setTitle(a.id))}</b><br>${a.score}/${a.total} · ${pct(a.score, a.total)}%<br><span class="muted">${esc(fmtDate(a.ts))}</span>`;
+    tip.hidden = false;
+    const r = dot.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    let left = r.left - w.left + r.width / 2, top = r.top - w.top - 8;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    const tr = tip.getBoundingClientRect();
+    if (tr.left < w.left + 4) tip.style.left = (left + (w.left + 4 - tr.left)) + 'px';
+    if (tr.right > w.right - 4) tip.style.left = (left - (tr.right - (w.right - 4))) + 'px';
+  };
+  const hide = () => { tip.hidden = true; };
+  wrap.addEventListener('mouseover', (e) => { const d = e.target.closest('.dot'); if (d) show(d); });
+  wrap.addEventListener('mouseout', (e) => { if (e.target.closest('.dot')) hide(); });
+  wrap.addEventListener('click', (e) => { const d = e.target.closest('.dot'); if (d) { if (tip.hidden) show(d); else hide(); } else hide(); });
+  wrap.addEventListener('focusin', (e) => { const d = e.target.closest('.dot'); if (d) show(d); });
+  wrap.addEventListener('focusout', hide);
 }
 
 function render() {
@@ -117,6 +142,7 @@ function render() {
     </div>
     <div class="dash-foot"><span>${t('dash.local')}</span><button type="button" class="btn ghost" id="dash-clear">${t('dash.clear')}</button></div>
   </div>`;
+  bindTrend(root, attempts);
   $('#dash-clear', root).addEventListener('click', () => {
     if (!confirm(t('dash.clear.confirm'))) return;
     localStorage.removeItem(KEY);

@@ -406,7 +406,15 @@ h3 { font-size: 18px; font-weight: 600; }
 .panel h2 { font-size: 18px; margin: 0 0 4px; }
 .panel .sub { color: var(--muted); font-size: 13px; margin: 0 0 16px; }
 .dash-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: start; }
-.trend { width: 100%; height: 220px; display: block; }
+.trend-wrap { position: relative; }
+.trend { width: 100%; height: 240px; display: block; }
+.trend .val { fill: var(--ink); font-size: 11px; font-weight: 700; font-family: var(--ui); }
+.trend .dot { cursor: pointer; outline: none; }
+.trend .dot:hover, .trend .dot:focus { fill: var(--cobalt); r: 7; }
+.trend-tip { position: absolute; transform: translate(-50%, -100%); background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; line-height: 1.4; white-space: nowrap; pointer-events: none; z-index: 5; box-shadow: var(--shadow); }
+.trend-tip .muted { color: #B9C7E0; }
+[data-theme="dark"] .trend-tip { background: var(--cobalt); color: var(--sky); }
+[data-theme="dark"] .trend-tip .muted { color: #0E1E38; opacity: .8; }
 .trend .grid { stroke: var(--line); }
 .trend .line { fill: none; stroke: var(--cobalt); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .trend .area { fill: var(--cobalt); opacity: .08; }
