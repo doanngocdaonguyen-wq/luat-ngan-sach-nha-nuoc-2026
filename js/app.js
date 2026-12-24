@@ -14,7 +14,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 export const state = {
-  lang: localStorage.getItem('lang') || 'vi',
+  lang: sessionStorage.getItem('lang') || 'vi', // every new visit starts in Vietnamese; the toggle lasts for the current tab only
   theme: localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
   ui: null, law: { vi: null, en: null }, quiz: null, match: null, glossary: null,
   articles: {}, // num -> {chapter, article vi}
@@ -50,7 +50,7 @@ function applyLang() {
   document.title = state.lang === 'vi' ? 'Luật Ngân sách nhà nước 2026 · Học luật số 59/2026/QH16' : 'Law on State Budget 2026 · Learn Law 59/2026/QH16';
 }
 function setLang(l) {
-  state.lang = l; localStorage.setItem('lang', l); applyLang(); route();
+  state.lang = l; sessionStorage.setItem('lang', l); localStorage.removeItem('lang'); applyLang(); route();
   Agent.onLang();
 }
 function applyTheme() { document.documentElement.dataset.theme = state.theme; }
