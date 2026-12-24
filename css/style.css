@@ -26,23 +26,46 @@
   color-scheme: light;
 }
 [data-theme="dark"] {
-  --ink: #E8EFFB;
-  --ink-2: #B9C7E0;
-  --cobalt: #7FA6FF;
-  --cobalt-2: #A5C0FF;
-  --cobalt-soft: #16305E;
-  --sky: #0E1E38;
-  --paper: #132A4F;
-  --line: #23395F;
-  --line-2: #2E4A78;
-  --muted: #93A4C2;
-  --ok: #4ADE80;
-  --ok-soft: #0F3D26;
-  --bad: #F87171;
-  --bad-soft: #4A1414;
-  --shadow: 0 10px 30px -18px rgba(0, 0, 0, .6);
+  --ink: #F3F6FC;
+  --ink-2: #CBD6EA;
+  --cobalt: #8FB3FF;
+  --cobalt-2: #B3CBFF;
+  --cobalt-soft: #22427A;
+  --sky: #0B1426;        /* page background */
+  --paper: #172544;      /* panels and cards */
+  --line: #2C3D60;
+  --line-2: #3D5280;
+  --muted: #A6B5D0;
+  --ok: #5EE39A;
+  --ok-soft: #123A2A;
+  --bad: #FF8A80;
+  --bad-soft: #4A1E1E;
+  --coral: #FF7B70;
+  --shadow: 0 10px 30px -18px rgba(0, 0, 0, .7);
   color-scheme: dark;
 }
+/* dark mode: blocks that sit inside a panel use a slightly lighter inset tone instead of the page colour */
+[data-theme="dark"] .weak li, [data-theme="dark"] .review .r, [data-theme="dark"] .feedback, [data-theme="dark"] .chapter-intro,
+[data-theme="dark"] .msg.bot .cite, [data-theme="dark"] .agent-settings, [data-theme="dark"] .search-results a:hover, [data-theme="dark"] .search-results a.sel,
+[data-theme="dark"] .opt .letter, [data-theme="dark"] .pool:empty::after, [data-theme="dark"] .tbl .pill, [data-theme="dark"] .article .body .translation-note,
+[data-theme="dark"] .msg.bot .cite .where, [data-theme="dark"] .bar .tr, [data-theme="dark"] .progress, [data-theme="dark"] .user-chip, [data-theme="dark"] .brand-sub { background: #213256; }
+[data-theme="dark"] .agent-log { background: #101C33; }
+[data-theme="dark"] .msg.bot { background: var(--paper); }
+[data-theme="dark"] .opt:hover, [data-theme="dark"] .nav a:hover, [data-theme="dark"] .toc-chapter > button:hover, [data-theme="dark"] .toc-chapter li a:hover { background: #213256; }
+[data-theme="dark"] .top { border-bottom-color: var(--line-2); }
+[data-theme="dark"] .btn.ghost { background: var(--paper); color: var(--ink); border-color: var(--line-2); }
+[data-theme="dark"] .btn { background: #2F6BFF; border-color: #2F6BFF; color: #fff; }
+[data-theme="dark"] .btn:hover { background: #4A7FFF; border-color: #4A7FFF; }
+[data-theme="dark"] .btn.ghost:hover { background: #213256; }
+[data-theme="dark"] .chip { background: #213256; }
+[data-theme="dark"] .toast { background: #2F6BFF; color: #fff; }
+[data-theme="dark"] .agent-fab { background: #2F6BFF; }
+[data-theme="dark"] .trend-tip { background: #2F6BFF; color: #fff; }
+[data-theme="dark"] .trend-tip .muted { color: #DCE6FF; opacity: 1; }
+[data-theme="dark"] .kpi b, [data-theme="dark"] .fact b, [data-theme="dark"] .result .score { color: #FFFFFF; }
+[data-theme="dark"] .tbl .pill.good { background: #123A2A; color: #5EE39A; }
+[data-theme="dark"] .tbl .pill.low { background: #4A1E1E; color: #FF8A80; }
+[data-theme="dark"] .chapter-card .roman { color: #B3CBFF; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
