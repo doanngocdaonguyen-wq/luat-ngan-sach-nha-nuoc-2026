@@ -1,21 +1,45 @@
 // Google Apps Script for the feedback form of the Luật Ngân sách nhà nước 2026 site.
-// 1. Open your Google Sheet -> Extensions -> Apps Script, delete the sample code, paste this file.
-// 2. Deploy -> New deployment -> type "Web app" -> Execute as: Me -> Who has access: Anyone -> Deploy.
-// 3. Copy the Web app URL (ends with /exec) and send it to Claude; it goes into FEEDBACK_ENDPOINT in js/app.js.
-// Every submission becomes one row: time, type, message, visitor name, contact email, language, page, browser.
+// 1. Open your Google Sheet -> Extensions (Tiện ích) -> Apps Script, delete the sample code, paste this file, save.
+// 2. Deploy (Triển khai) -> New deployment -> type "Web app" -> Execute as: Me -> Who has access: Anyone -> Deploy.
+//    After any later edit: Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy (the URL stays the same).
+// 3. The Web app URL (ends with /exec) goes into FEEDBACK_ENDPOINT in js/app.js.
+// Every submission becomes one row and one email to the account that owns this script.
 
-var HEADERS = ['Thời gian', 'Loại', 'Nội dung', 'Tên người gửi', 'Email liên hệ', 'Ngôn ngữ', 'Trang', 'Trình duyệt'];
+var HEADERS = ['Time', 'Type', 'Message', 'Sender name', 'Contact email', 'Language', 'Page', 'Browser'];
+var TYPES = { gopy: 'Suggestion', loi: 'Bug report', khieunai: 'Complaint', khac: 'Other' };
 
 function doPost(e) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
   if (sheet.getLastRow() === 0) sheet.appendRow(HEADERS);
   var d = {};
   try { d = JSON.parse(e.postData.contents); } catch (err) { d = { message: e.postData ? e.postData.contents : '' }; }
-  var types = { gopy: 'Góp ý', loi: 'Báo lỗi', khieunai: 'Khiếu nại', khac: 'Khác' };
-  sheet.appendRow([
-    new Date(), types[d.type] || d.type || '', String(d.message || '').slice(0, 5000), String(d.name || ''), String(d.email || ''),
-    String(d.lang || ''), String(d.page || ''), String(d.ua || ''),
-  ]);
+  var type = TYPES[d.type] || d.type || '';
+  var message = String(d.message || '').slice(0, 5000);
+  var name = String(d.name || '');
+  var email = String(d.email || '');
+  var lang = String(d.lang || '');
+  var page = String(d.page || '');
+  var ua = String(d.ua || '');
+
+  sheet.appendRow([new Date(), type, message, name, email, lang, page, ua]);
+
+  // Email notification to the owner of this script (the Google account that deployed it)
+  try {
+    MailApp.sendEmail(
+      Session.getEffectiveUser().getEmail(),
+      'Website feedback: ' + type + (name ? ' from ' + name : ''),
+      'Type: ' + type + '\n' +
+      'From: ' + (name || '(no name)') + '\n' +
+      'Contact email: ' + (email || '(none)') + '\n' +
+      'Page: ' + page + ' (' + lang + ')\n' +
+      'Time: ' + new Date().toString() + '\n\n' +
+      message + '\n\n' +
+      'Sheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl()
+    );
+  } catch (err) {
+    // If mail fails (quota or permission), the row is still saved in the sheet.
+  }
+
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }
 
