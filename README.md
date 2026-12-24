@@ -34,3 +34,11 @@ tools/smoke.mjs       kiểm tra trang đang chạy (CI hằng tuần)
 - Mỗi lần push lên `main`: CI chạy `tools/validate.mjs` rồi triển khai lên GitHub Pages.
 - Mỗi tuần: CI kiểm tra trang đang chạy (`tools/smoke.mjs`). Lỗi sẽ hiện ở tab Actions.
 - Chạy tại chỗ: `python3 -m http.server 8000` rồi mở http://localhost:8000.
+
+
+## Góp ý / feedback vào Google Sheet
+
+1. Tạo một Google Sheet trống. Mở **Extensions → Apps Script**, xóa mã mẫu, dán nội dung `tools/feedback-apps-script.gs`, lưu.
+2. **Deploy → New deployment → Web app**: Execute as *Me*, Who has access *Anyone* → Deploy, cấp quyền khi được hỏi.
+3. Chép URL Web app (kết thúc bằng `/exec`) vào `FEEDBACK_ENDPOINT` trong `js/app.js`. Nút "Góp ý" ở chân trang chỉ hiện khi giá trị này khác rỗng.
+4. Mỗi lần gửi thêm một dòng: thời gian, loại, nội dung, tên người gửi, email liên hệ, ngôn ngữ, trang, trình duyệt. Muốn nhận email khi có dòng mới: trong Sheet chọn **Tools → Notification settings**.

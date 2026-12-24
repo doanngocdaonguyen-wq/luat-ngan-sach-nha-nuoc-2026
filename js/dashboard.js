@@ -1,5 +1,6 @@
 // Quiz results dashboard. Attempts are stored in this browser only (localStorage), never sent anywhere.
 import { state, t, esc, getArticle, clauseLabel, toast } from './app.js';
+import { getName } from './user.js';
 
 const KEY = 'quiz_attempts';
 const MAX = 300;
@@ -50,7 +51,7 @@ function trendSVG(attempts) {
 function render() {
   const attempts = loadAttempts();
   if (!attempts.length) {
-    root.innerHTML = `<div class="page-head"><div><h1>${t('dash.title')}</h1><p>${t('dash.lede')}</p></div></div>
+    root.innerHTML = `<div class="page-head"><div><h1>${getName() ? t('dash.hi', { name: esc(getName()) }) : t('dash.title')}</h1><p>${t('dash.lede')}</p></div></div>
       <div class="panel empty-state"><img src="${state.lang === 'en' ? 'img/hero_en.svg' : 'img/hero.svg'}" alt="" width="640" height="440"><h2>${t('dash.empty.title')}</h2><p>${t('dash.empty.desc')}</p><a class="btn big" href="#/quiz">${t('home.quiz.title')}</a></div>`;
     return;
   }
@@ -84,7 +85,7 @@ function render() {
   const chapters = law.chapters.map((c) => byCh.get(c.num)).filter(Boolean);
   const weak = [...byArt.values()].filter((a) => a.wrong > 0).sort((x, y) => y.wrong - x.wrong || x.num - y.num).slice(0, 8);
 
-  root.innerHTML = `<div class="page-head"><div><h1>${t('dash.title')}</h1><p>${t('dash.lede')}</p></div><a class="btn" href="#/quiz">${t('dash.newquiz')}</a></div>
+  root.innerHTML = `<div class="page-head"><div><h1>${getName() ? t('dash.hi', { name: esc(getName()) }) : t('dash.title')}</h1><p>${t('dash.lede')}</p></div><a class="btn" href="#/quiz">${t('dash.newquiz')}</a></div>
   <div class="dash">
     <div class="kpis">
       <div class="kpi"><b>${attempts.length}</b><span>${t('dash.attempts')} · ${days} ${t('dash.days')}</span></div>

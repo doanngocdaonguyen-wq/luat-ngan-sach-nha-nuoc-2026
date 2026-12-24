@@ -2,6 +2,7 @@
 // Default mode answers only with verbatim quotes. Optional: user's own Anthropic API key
 // (stored in localStorage) for a written answer grounded in those same quotes.
 import { state, t, esc, norm, sentence, lawFor, getArticle, clauseLabel, toast } from './app.js';
+import { getName } from './user.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const STOP = new Set(['la', 'cua', 'va', 'cac', 'theo', 'quy', 'dinh', 've', 'trong', 'co', 'duoc', 'nhung', 'gi', 'nao', 'the', 'bao', 'gom', 'khong', 'cho', 'tai', 'voi', 'de', 'tu', 'den', 'nay', 'do', 'khi', 'hay', 'hoac', 'thi', 'ma', 'toi', 'ban', 'xin', 'hoi', 'cho', 'biet',
@@ -399,7 +400,8 @@ function smallTalkHTML(kind) {
   const vi = state.lang === 'vi';
   const chips = (arr) => `<div class="chips">${arr.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`;
   const ex = vi ? ['Tiền dự phòng dùng để làm gì?', 'Ai quyết định ngân sách hằng năm?', 'Nếu thu không đủ thì sao?', 'Năm ngân sách là khi nào?'] : ['What is the reserve money used for?', 'Who decides the annual budget?', 'What if revenue falls short?', 'When is the budget year?'];
-  if (kind === 'greet') return `<p>${vi ? 'Chào bạn! Mình là trợ lý học Luật Ngân sách nhà nước 2026. Bạn cứ hỏi bằng lời thường, không cần dùng đúng thuật ngữ, mình sẽ tìm và trích nguyên văn điều, khoản liên quan. Thử một câu nhé:' : 'Hi there! I am your study assistant for the 2026 Law on State Budget. Ask in everyday words, no legal terms needed, and I will find and quote the exact articles and clauses. Try one:'}</p>${chips(ex)}`;
+  const who = getName() ? esc(getName()) : (vi ? 'bạn' : 'there');
+  if (kind === 'greet') return `<p>${vi ? `Chào ${who}! Mình là trợ lý học Luật Ngân sách nhà nước 2026. Bạn cứ hỏi bằng lời thường, không cần dùng đúng thuật ngữ, mình sẽ tìm và trích nguyên văn điều, khoản liên quan. Thử một câu nhé:` : `Hi ${who}! I am your study assistant for the 2026 Law on State Budget. Ask in everyday words, no legal terms needed, and I will find and quote the exact articles and clauses. Try one:`}</p>${chips(ex)}`;
   if (kind === 'thanks') return `<p>${vi ? 'Không có gì! Bạn muốn hỏi tiếp điều gì không? Mình có thể đào sâu hơn, ví dụ "còn cấp xã thì sao?"' : 'You are welcome! Anything else? You can dig deeper, for example "what about the commune level?"'}</p>`;
   if (kind === 'bye') return `<p>${vi ? 'Tạm biệt, chúc bạn học tốt! Khi cần cứ mở lại mình nhé.' : 'Goodbye and happy studying! Open me again whenever you need.'}</p>`;
   return `<p>${vi ? 'Mình là trợ lý hỏi đáp của trang này. Bạn có thể: (1) hỏi bằng lời thường, ví dụ "ai quyết định xài tiền dự phòng?"; (2) gõ thẳng số điều, ví dụ "Điều 36" hoặc "khoản 3 Điều 11"; (3) hỏi tiếp câu trước, ví dụ "còn cấp xã thì sao?". Mọi câu trả lời đều trích nguyên văn Luật và có đường dẫn đến điều, khoản. Nếu bạn nhập khóa API Anthropic ở phần cài đặt (biểu tượng bánh răng), mình sẽ viết thêm phần giải thích.' : 'I am this site\'s assistant. You can: (1) ask in everyday words, e.g. "who decides how the reserve is spent?"; (2) type an article number, e.g. "Article 36" or "Article 11 clause 3"; (3) follow up on the previous question, e.g. "what about the commune level?". Every answer quotes the Law verbatim with a link to the provision. If you add your Anthropic API key in settings (gear icon), I will also write an explanation.'}</p>${chips(ex)}`;
@@ -433,7 +435,7 @@ function add(role, html) {
 }
 function hello() {
   const ex = t('agent.examples'); const list = Array.isArray(ex) ? ex : [];
-  add('bot', `<p>${t('agent.hello')}</p><div class="chips">${list.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`);
+  add('bot', `<p>${getName() ? t('agent.hello.hi', { name: esc(getName()) }) : t('agent.hello')}</p><div class="chips">${list.map((x) => `<button type="button" class="chip">${esc(x)}</button>`).join('')}</div>`);
 }
 async function ask(q) {
   q = q.trim(); if (!q) return;

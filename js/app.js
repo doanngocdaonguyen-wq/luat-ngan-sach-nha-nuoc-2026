@@ -3,6 +3,12 @@ import { Agent } from './agent.js';
 import { Quiz } from './quiz.js';
 import { Match } from './match.js';
 import { Dashboard } from './dashboard.js';
+import { getName, hasIdentity, showWelcome, renderChip } from './user.js';
+
+import { openFeedback } from './feedback.js';
+
+// Google Apps Script web app URL that appends feedback to the owner's Google Sheet (tools/feedback-apps-script.gs). Empty = the button stays hidden.
+export const FEEDBACK_ENDPOINT = '';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,6 +42,7 @@ async function loadJSON(path) {
 
 // ---------- language / theme ----------
 function applyLang() {
+  renderChip();
   document.documentElement.lang = state.lang;
   $$('.lang-opt').forEach((o) => o.classList.toggle('on', o.dataset.lang === state.lang));
   $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -135,7 +142,7 @@ function viewHome() {
   };
   return `<section class="hero">
     <div>
-      <h1 class="hero-title"><small>${t('home.kicker')}</small>${t('home.title')}</h1>
+      <h1 class="hero-title"><small>${t('home.kicker')}</small>${getName() ? `<span class="hero-hi">${t('home.hi', { name: esc(getName()) })}</span>` : ''}${t('home.title')}</h1>
       <p class="hero-lede">${t('home.lede')}</p>
       <div class="row"><a class="btn big" href="#/doc/1">${t('home.read')}</a><a class="btn big ghost" href="#/quiz">${t('home.quiz.title')}</a></div>
     </div>
@@ -328,6 +335,10 @@ async function boot() {
   state.ready = extras.then(() => { searchIndex = null; if (/^#\/(quiz|match|glossary|dashboard)/.test(location.hash) || location.hash === '' || location.hash === '#/' || state.lang === 'en') route(); });
   initSearch();
   Agent.init();
+  renderChip();
+  $('#user-chip').addEventListener('click', () => showWelcome(() => { renderChip(); route(); Agent.onLang(); }, { changing: true }));
+  if (FEEDBACK_ENDPOINT) { $('#feedback-row').hidden = false; $('#feedback-link').addEventListener('click', (e) => { e.preventDefault(); openFeedback(); }); }
+  if (!hasIdentity()) setTimeout(() => showWelcome(() => { renderChip(); route(); Agent.onLang(); }), 400);
   window.addEventListener('hashchange', route);
   route();
   window.addEventListener('offline', () => toast(t('offline')));
