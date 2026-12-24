@@ -48,3 +48,9 @@ function doPost(e) {
 function doGet() {
   return ContentService.createTextOutput('Feedback endpoint is running.');
 }
+
+// Run this once by hand (choose testMail next to "Chạy", click Chạy) to grant the email permission and get a test email.
+function testMail() {
+  MailApp.sendEmail(NOTIFY_EMAIL, 'Test from feedback script', 'If you can read this, email works. Remaining daily quota: ' + MailApp.getRemainingDailyQuota());
+  console.log('Sent test email to ' + NOTIFY_EMAIL);
+}
