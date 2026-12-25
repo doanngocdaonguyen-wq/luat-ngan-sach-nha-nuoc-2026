@@ -47,11 +47,11 @@
 /* dark mode: blocks that sit inside a panel use a slightly lighter inset tone instead of the page colour */
 [data-theme="dark"] .weak li, [data-theme="dark"] .review .r, [data-theme="dark"] .feedback, [data-theme="dark"] .chapter-intro,
 [data-theme="dark"] .msg.bot .cite, [data-theme="dark"] .agent-settings, [data-theme="dark"] .search-results a:hover, [data-theme="dark"] .search-results a.sel,
-[data-theme="dark"] .opt .letter, [data-theme="dark"] .pool:empty::after, [data-theme="dark"] .tbl .pill, [data-theme="dark"] .article .body .translation-note,
+[data-theme="dark"] .opt:not(.chosen) .letter, [data-theme="dark"] .qhint p, [data-theme="dark"] .pool:empty::after, [data-theme="dark"] .tbl .pill, [data-theme="dark"] .article .body .translation-note,
 [data-theme="dark"] .msg.bot .cite .where, [data-theme="dark"] .bar .tr, [data-theme="dark"] .progress, [data-theme="dark"] .user-chip, [data-theme="dark"] .brand-sub { background: #213256; }
 [data-theme="dark"] .agent-log { background: #101C33; }
 [data-theme="dark"] .msg.bot { background: var(--paper); }
-[data-theme="dark"] .opt:hover, [data-theme="dark"] .nav a:hover, [data-theme="dark"] .toc-chapter > button:hover, [data-theme="dark"] .toc-chapter li a:hover { background: #213256; }
+[data-theme="dark"] .opt:hover, [data-theme="dark"] .mode:hover, [data-theme="dark"] .nav a:hover, [data-theme="dark"] .toc-chapter > button:hover, [data-theme="dark"] .toc-chapter li a:hover { background: #213256; }
 [data-theme="dark"] .top { border-bottom-color: var(--line-2); }
 [data-theme="dark"] .btn.ghost { background: var(--paper); color: var(--ink); border-color: var(--line-2); }
 [data-theme="dark"] .btn { background: #2F6BFF; border-color: #2F6BFF; color: #fff; }
@@ -354,6 +354,30 @@ h3 { font-size: 18px; font-weight: 600; }
 .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
 .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .opt[disabled] { cursor: default; }
+.opt.chosen { border-color: var(--cobalt); background: var(--cobalt-soft); }
+.opt.chosen .letter { background: var(--cobalt); border-color: var(--cobalt); color: var(--paper); }
+.mode-title { font-size: 24px; margin: 0 0 18px; }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mode { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 20px; text-align: left; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--paper); transition: border-color .12s ease, background .12s ease; }
+.mode:hover { border-color: var(--cobalt); background: var(--sky); }
+.mode-ic { color: var(--cobalt); height: 24px; }
+.mode b { font-size: 16.5px; line-height: 1.35; }
+.mode span:last-child { font-size: 14.5px; color: var(--muted); }
+.qhint { margin-top: 14px; }
+.qhint .linkish { min-height: 44px; }
+.qhint p { margin: 4px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--sky); border: 1px solid var(--line); font-size: 14.5px; }
+.qmap { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.qmap button { width: 38px; height: 38px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 600; }
+.qmap button.done { background: var(--cobalt-soft); border-color: var(--cobalt); }
+.qmap button[aria-current] { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.qfoot .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.qwarn { margin: 10px 0 0; text-align: right; font-size: 14.5px; font-weight: 600; color: var(--bad); }
+.qwarn:empty { display: none; }
+.review .muted { font-size: 13.5px; margin-top: 4px; }
+.review details { margin-top: 4px; font-size: 13.5px; }
+.review summary { cursor: pointer; color: var(--cobalt); font-weight: 600; padding: 4px 0; }
+.review .cite { border-left: 3px solid var(--cobalt); padding: 6px 10px; background: var(--paper); border-radius: 0 8px 8px 0; }
+.review .cite .where { display: block; font-size: 12px; font-weight: 600; color: var(--cobalt); }
 .feedback { margin-top: 16px; padding: 14px 16px; border-radius: var(--radius); background: var(--sky); border: 1px solid var(--line); font-size: 14.5px; }
 .feedback.ok { border-color: var(--ok); }
 .feedback.bad { border-color: var(--bad); }
@@ -551,6 +575,9 @@ h3 { font-size: 18px; font-weight: 600; }
   .user-chip { padding: 7px 9px; }
   .welcome { padding: 22px 18px; }
   .welcome-options { grid-template-columns: 1fr; }
+  .modes { grid-template-columns: 1fr; }
+  .qcard { padding: 20px 16px; }
+  .qmap button { width: 44px; height: 44px; }
   .brand-title { font-size: 15px; }
   .main { padding: 16px 14px 90px; }
   .foot { padding: 20px 14px; }

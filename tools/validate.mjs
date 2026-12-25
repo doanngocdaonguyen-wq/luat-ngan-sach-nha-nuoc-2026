@@ -42,6 +42,8 @@ for (const s of quiz.sets) for (const q of s.questions) {
   if (!p.includes(ws(q.options[q.answer].vi))) fail(`${q.id}: answer not verbatim in provision`);
   for (const o of q.options) if (!o.vi || !o.en) fail(`${q.id}: option missing vi/en`);
   if (!q.q.vi || !q.q.en) fail(`${q.id}: question missing vi/en`);
+  if (!q.hint?.vi || !q.hint?.en) fail(`${q.id}: hint missing vi/en`);
+  else for (const l of ['vi', 'en']) if (ws(q.hint[l]).includes(ws(q.options[q.answer][l]))) fail(`${q.id}: hint gives away the answer (${l})`);
 }
 let np = 0;
 for (const s of match.sets) for (const pr of s.pairs) {
